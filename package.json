@@ -1,0 +1,30 @@
+{
+  "name": "planningpoker",
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://github.com/Nylphis/PlanningPoker#readme",
+  "bugs": {
+    "url": "https://github.com/Nylphis/PlanningPoker/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nylphis/PlanningPoker.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "jest --force-exit"
+  },
+  "devDependencies": {
+    "jest": "^30.2.0",
+    "jsdoc": "^4.0.5"
+  },
+  "dependencies": {
+    "@babel/preset-env": "^7.28.5",
+    "babel-jest": "^30.2.0",
+    "express": "^5.1.0",
+    "ts-jest": "^29.4.5"
+  }
+}
