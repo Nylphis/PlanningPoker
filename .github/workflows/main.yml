@@ -24,11 +24,11 @@ jobs:
     - name: Run tests
       run: npm run test
 
-    - name : Install JsDoc
-      run : npm install -g jsdoc
+    - name: Install JsDoc
+      run: npm install -g jsdoc
 
     - name: Generate Documentation
-      run: jsdoc *.js
+      run: jsdoc -c jsdoc.json -d out .
 
     - name: Deploy Documentation
     
