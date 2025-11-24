@@ -1,0 +1,38 @@
+name: Unit Testing + Generate Documentation (JSDoc)
+on:
+  push:
+    branches:
+      - dev
+  pull_request:
+    branches:
+      - dev
+
+jobs:
+  test:
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Setup node
+      uses: actions/setup-node@v4
+
+    - name: Install dependencies
+      run: npm install
+      
+    - name: Run tests
+      run: npm run test
+
+    - name : Install JsDoc
+      run : npm install -g jsdoc
+
+    - name: Generate Documentation
+      run: jsdoc *.js
+
+    - name: Deploy Documentation
+    
+      uses: peaceiris/actions-gh-pages@v3
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        publish_dir: ./out
