@@ -28,7 +28,7 @@ jobs:
       run: npm install -g jsdoc
 
     - name: Generate Documentation
-      run: jsdoc *.js
+      run: jsdoc -c jsdoc.json -d out .
 
     - name: Deploy Documentation
     
