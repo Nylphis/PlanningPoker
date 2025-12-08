@@ -46,9 +46,19 @@ const Card = Object.freeze({
 class Player {
     /**
      * Create a player object
-     * @param {string} name - The name of the player
+     * @param {string} id - The id of the player
+     * @param {string} [name=Anonymous] - The name of the player
      */
-    constructor(name) {
+    constructor(id, name) {
+        this.id = id;
+        this.name = name;
+    }
+
+    /**
+     * Change the name of the player
+     * @param {string} name - The new name of the player
+     */
+    changeName(name) {
         this.name = name;
     }
 
@@ -68,15 +78,14 @@ class PlanningPokerGame {
     /**
      * Create the game object
      * @param {string} backlogs - The json file including the full backlogs
-     * @param {Array} players - The array of players that has joined the session
      * @param {Mode} mode - The game mode chosen (default = UNANIMITY)
      */
-    constructor(backlogs, players, mode = Mode.UNANIMITY) {
+    constructor(backlogs, mode = Mode.UNANIMITY) {
         this.backlogs = backlogs;
         this.gamemode = mode;
-        this.players = players;
+        this.players = new Array();
         this.currentProgress = 0;
-        this.currentVotes = new Array(players.length);
+        this.currentVotes = new Map();
         // this.chrono = 0;
 
         players.forEach(player => {
@@ -85,10 +94,26 @@ class PlanningPokerGame {
     }
     
     /**
+     * Add a player to this planning poker game
+     */
+    addPlayer(player) {
+        this.players.push(player);
+    }
+
+    /**
+     * Vote for the current feature
+     */
+    calculateResult() {
+        // TODO
+    }
+    
+    /**
      * Vote for the current feature
      */
     vote(player, card) {
         this.currentVotes[this.players.indexOf(player)] = card;
+
+        // Need to check if every player has voted, if so then call "calculateResult()"
     }
 }
 
