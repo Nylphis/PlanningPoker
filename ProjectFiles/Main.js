@@ -102,10 +102,10 @@ function setupCSVImport() {
     }
 
     // Import du CSV
-    csvInput.addEventListener("change", () => {
+    csvInput.addEventListener("change", (event) => {
         console.log("fichier sélectionné");
         
-        if(!csvInput.files.lenght || !isHost) {
+        if(!csvInput.files.length || !isHost) {
             console.warn("Pas de fichier ou pas d'hôte");
             return;
         }
