@@ -244,14 +244,37 @@ function showCurrentTask(task) {
 // Gestion des votes
 document.querySelectorAll(".card").forEach((card) => {
     card.addEventListener("click", () => {
-        if (!roomId) return; // pas de vote avant d'avoir rejoint
-        socket.emit("vote", { roomId, value: card.dataset.value });
+        if (!currentTask) return; // pas de vote avant d'avoir une tâche active
+        socket.emit("voteCard", { roomId, card: card.dataset.value });
     });
 });
 
 let votes = {};
 socket.on("votesUpdate", (serverVotes) => {
     votes = serverVotes;
+});
+
+socket.on("cardResult", ({task, value}) => {
+    alert(`Résulat pour "${task.name}" = ${value}`);
+
+    currentTask = null;
+
+    const div = document.getElementById("current-task");
+    if(div) div.classList.add("hidden");
+
+    const panel = document.getElementById("tasks-panel");
+    if(panel) panel.classList.remove("hidden");
+
+    renderTasks();
+});
+
+socket.on("taskCleared", () => {
+    currentTask = null;
+    const div = document.getElementById("current-task");
+    if(div) div.classList.add("hidden");
+
+    const panel = document.getElementById("tasks-panel");
+    if(panel) panel.classList.remove("hidden");
 });
 
 // Gestion du reveal des cartes

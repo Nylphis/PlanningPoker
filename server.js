@@ -1,6 +1,7 @@
 const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
+const { PlanningPokerGame, Mode } = require("./PlanningPokerGame")
 
 const app = express();
 const server = http.createServer(app);
@@ -30,6 +31,10 @@ io.on("connection", (socket) => {
 
     rooms[roomId].players[socket.id] = username;
 
+    if(rooms[roomId].game){
+      rooms[roomId].game.addPlayer(socket.id);
+    }
+
     // Mise à jour des joueurs
     io.to(roomId).emit("playersUpdate", rooms[roomId].players);
 
@@ -39,12 +44,19 @@ io.on("connection", (socket) => {
   });
 
   socket.on("importTasks", ({roomId, tasks}) => {
-    if(!rooms[roomId]) return;
+    const room = rooms[roomId];
+    if(!room) return;
 
     // Seul l'hôte peut importer
-    if (rooms[roomId].hostId !== socket.id) return;
+    if (room.hostId !== socket.id) return;
 
-    rooms[roomId].tasks = tasks;
+    room.tasks = tasks;
+
+    // Création du jeu
+    room.game = new PlanningPokerGame(tasks, Mode.UNANIMITY);
+
+    // Sync les joueurs déjà présents
+    Object.keys(room.players).forEach((playerId) => room.game.addPlayer(playerId));
 
     io.to(roomId).emit("tasksUpdate", tasks);
   });
@@ -52,6 +64,7 @@ io.on("connection", (socket) => {
   socket.on("voteTask", ({ roomId, taskId }) => {
     const room = rooms[roomId];
     if(!room) return;
+    if(room.currentTask) return;
  
     // Enregistre (ou remplace) le vote
     room.taskVotes[socket.id] = taskId;
@@ -83,6 +96,11 @@ io.on("connection", (socket) => {
 
       room.currentTask = room.tasks.find(t => t.id === winningTaskId) || null;
 
+      if (room.game && room.currentTask) {
+        room.game.setCurrentTaskById(room.currentTask.id);
+        room.game.clearVotes();
+      }
+
       // reset les votes après la décision de la winning task
       room.taskVotes = {};
 
@@ -97,11 +115,48 @@ io.on("connection", (socket) => {
     io.to(roomId).emit("votesUpdate", rooms[roomId].votes);
   });
 
+  socket.on("voteCard", ({ roomId, card }) => {
+    const room = rooms[roomId];
+    if(!room || !room.game || !room.currentTask) return;
+
+    room.game.vote(socket.id, card);
+
+    // transmet les votes actuels
+    io.to(roomId).emit("votesUpdate", room.game.getVotesObject());
+
+    if (room.game.everyoneVoted()){
+      const result = room.game.calculateResult(); // vide les votes
+
+      // Marquer la difficulté sur la tâche en cours
+      room.currentTask.difficulty = result;
+
+      // retirer cette tache de la liste des taches restante
+      room.tasks = room.tasks.filter(t => t.id !== room.currentTask.id);
+
+      // fin de la tache en cours
+      const finishedTask = room.currentTask;
+      room.currentTask = null;
+      
+      io.to(roomId).emit("cardResult", {
+        task: finishedTask,
+        value: result
+      });
+
+      io.to(roomId).emit("taskCleared");
+      io.to(roomId).emit("votesUpdate", {});
+      io.to(roomId).emit("tasksUpdate", room.tasks);
+    }
+  });
+
   socket.on("disconnect", () => {
-    for (const roomId in rooms) {
-      delete rooms[roomId]?.players[socket.id];
-      delete rooms[roomId]?.votes[socket.id];
-      io.to(roomId).emit("playersUpdate", rooms[roomId].players);
+    for (const room of Object.values(rooms)) {
+      if(room.players[socket.id]){
+        delete room.players[socket.id];
+
+        if(room.game){
+          room.game.removePlayer(socket.id);
+        }
+      }
     }
   });
 });
