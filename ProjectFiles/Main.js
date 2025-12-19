@@ -5,6 +5,7 @@ let roomId = null;
 let username = null;
 let isHost = false;
 let hostId = null;
+let tasks = [];
 
 // Ref DOM
 const home = document.getElementById("home");
@@ -13,6 +14,8 @@ const game = document.getElementById("game");
 const createBtn = document.getElementById("createRoomBtn");
 const joinBtn = document.getElementById("joinRoomBtn");
 
+const hostTools = document.getElementById("host-tools");
+const csvInput = document.getElementById("csvInput");
 
 // Bouton de création de salon
 createBtn.addEventListener("click", () => {
@@ -36,11 +39,20 @@ joinBtn.addEventListener("click", () => {
     start();
 });
 
+
+//Gestion différences hôte ou joueurs
 socket.on("roomInfo", ({hostId: serverHostId}) => {
     hostId = serverHostId;
     isHost = socket.id === hostId;
 
     console.log(isHost ? "Statut : Hôte" : "Statut : Joueur", "(hostId = ", hostId, ")");
+
+    if(isHost){
+        hostTools.classList.remove("hidden");
+    }
+    else{
+        hostTools.classList.add("hidden");
+    }
 })
 
 // Gère la transition entre fenêtre d'acceuil (home) et fenêtre de jeu (game) et 
@@ -76,6 +88,14 @@ socket.on("playersUpdate", (players) => {
         playersPanel.appendChild(playerDiv);
     });
 });
+
+// Import du CSV
+csvInput.addEventListener("change", () => {
+    if(!csvInput.files.lenght) return;
+
+    const file = csvInput.files[0];
+    console.log("CSV choisit :", file.name)
+})
 
 // Gestion des votes
 document.querySelectorAll(".card").forEach((card) => {

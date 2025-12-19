@@ -179,3 +179,23 @@ body {
 .reveal-btn:hover {
     background: var(--bg-hover);
 }
+
+/* ========== BOUTON CSV ========== */
+.host-tools{
+    margin-bottom: 10px;
+}
+
+.import-btn{
+    display: inline-block;
+    padding: 10px 22px;
+    border-radius: 20px;
+    background: var(--bg-card);
+    color: var(--text-main);
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.2s;
+}
+
+.import-btn:hover{
+    background: var(--bg-hover);
+}
