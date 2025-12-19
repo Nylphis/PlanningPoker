@@ -16,13 +16,23 @@ io.on("connection", (socket) => {
   socket.on("joinRoom", ({ roomId, username }) => {
     socket.join(roomId);
 
+    // Création du salon si inexistant
     if (!rooms[roomId]) {
-      rooms[roomId] = { players: {}, votes: {} };
+      rooms[roomId] = {
+        hostId: socket.id,
+        players: {},
+        votes: {} 
+      };
     }
 
     rooms[roomId].players[socket.id] = username;
 
+    // Mise à jour des joueurs
     io.to(roomId).emit("playersUpdate", rooms[roomId].players);
+
+    // Envoi des infos du salon
+    io.to(roomId).emit("roomInfo", {hostId: rooms[roomId].hostId});
+
   });
 
   socket.on("vote", ({ roomId, value }) => {

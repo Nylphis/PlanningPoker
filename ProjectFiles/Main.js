@@ -3,6 +3,8 @@ const socket = io("http://localhost:3001");
 // Constante salon / joueurs
 let roomId = null;
 let username = null;
+let isHost = false;
+let hostId = null;
 
 // Ref DOM
 const home = document.getElementById("home");
@@ -34,6 +36,12 @@ joinBtn.addEventListener("click", () => {
     start();
 });
 
+socket.on("roomInfo", ({hostId: serverHostId}) => {
+    hostId = serverHostId;
+    isHost = socket.id === hostId;
+
+    console.log(isHost ? "Statut : Hôte" : "Statut : Joueur", "(hostId = ", hostId, ")");
+})
 
 // Gère la transition entre fenêtre d'acceuil (home) et fenêtre de jeu (game) et 
 function start() {
