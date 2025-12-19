@@ -1,0 +1,81 @@
+[
+    {
+        "text": "En tant qu’habitant, je souhaite qu’une route relie deux quartiers afin de circuler facilement.",
+        "difficulty": "5"
+    },
+    {
+        "text": "En tant que citoyen, je souhaite qu’une mairie soit construite afin d’assurer la gouvernance de la ville.",
+        "difficulty": "0/5"
+    },
+    {
+        "text": "En tant que parent, je souhaite qu’une école soit construite afin que mes enfants puissent étudier.",
+        "difficulty": "20"
+    },
+    {
+        "text": "En tant qu’habitant, je souhaite qu’un hôpital soit disponible afin de recevoir des soins en cas de besoin.",
+        "difficulty": "2"
+    },
+    {
+        "text": "En tant que citoyen, je souhaite qu’un marché existe afin d’acheter des produits frais."
+    },
+    {
+        "text": "En tant qu’usager, je souhaite qu’un arrêt de bus soit installé afin de me déplacer en transports public."
+    },
+    {
+        "text": "En tant qu’étudiant, je souhaite qu’une bibliothèque soit construite afin d’avoir un lieu calme pour travailler."
+    },
+    {
+        "text": "En tant que famille, je souhaite qu’un parc arboré soit disponible afin de me détendre en plein air."
+    },
+    {
+        "text": "En tant qu’enfant, je souhaite qu’une aire de jeux soit aménagée afin de m’amuser en toute sécurité."
+    },
+    {
+        "text": "En tant qu’habitant, je souhaite qu’un centre commercial soit construit afin de faire mes courses et mes achats."
+    },
+    {
+        "text": "En tant que touriste, je souhaite qu’un musée soit construit afin de découvrir la culture locale."
+    },
+    {
+        "text": "En tant que touriste, je souhaite qu’un hôtel soit construit afin de séjourner confortablement dans la ville."
+    },
+    {
+        "text": "En tant qu’étudiant, je souhaite qu’un restaurant universitaire soit disponible afin de manger à prix abordable."
+    },
+    {
+        "text": "En tant que policier, je souhaite qu’un commissariat soit disponible afin de garantir la sécurité des habitants."
+    },
+    {
+        "text": "En tant qu’habitant, je souhaite qu’une caserne de pompiers soit présente afin de protéger la ville contre les incendies."
+    },
+    {
+        "text": "En tant que citadin, je souhaite que des trottoirs soient aménagés afin de circuler en toute sécurité à pied"
+    },
+    {
+        "text": "En tant que travailleur, je souhaite qu’un immeuble de bureaux soit construit afin de développer l’activité économique."
+    },
+    {
+        "text": "En tant qu’habitant, je souhaite qu’un pont soit construit afin de traverser la rivière facilement."
+    },
+    {
+        "text": "En tant que travailleur, je souhaite qu’une gare soit disponible afin de relier la ville au réseau ferroviaire."
+    },
+    {
+        "text": "En tant que voyageur, je souhaite qu’un aéroport soit construit afin de voyager à l’international."
+    },
+    {
+        "text": "En tant qu’automobiliste, je souhaite qu’une station-service soit installée afin d’approvisionner mon véhicule en carburant."
+    },
+    {
+        "text": "En tant qu’automobiliste, je souhaite qu’une borne de recharge pour véhicules électriques soit disponible afin de recharger mon véhicule."
+    },
+    {
+        "text": "En tant que citoyen, je souhaite qu’une centrale d’énergie renouvelable soit construite afin d’alimenter la ville de manière durable"
+    },
+    {
+        "text": "En tant que sportif, je souhaite qu’un stade soit construit afin de pratiquer des activités sportives et assister à des matchs."
+    },
+    {
+        "text": "En tant que senior, je souhaite qu’une maison de retraite soit construite afin de vivre confortablement et en sécurité."
+    }
+]
