@@ -1,31 +1,37 @@
 const socket = io("http://localhost:3001");
 
-// ================= STATE =================
+// État
 let roomId = null;
 let username = null;
 
-// ================= DOM =================
+// DOM
 const home = document.getElementById("home");
 const game = document.getElementById("game");
 
-// ================= HOME ACTIONS =================
-document.getElementById("createRoomBtn").addEventListener("click", () => {
-    username = prompt("Votre nom ?");
-    roomId = Math.random().toString(36).substring(2, 7).toUpperCase();
-    start();
+const createBtn = document.getElementById("createRoomBtn");
+const joinBtn = document.getElementById("joinRoomBtn");
+
+createBtn.addEventListener("click", () => {
+  username = prompt("Votre nom ?");
+  if (!username) return;
+
+  roomId = Math.random().toString(36).substring(2, 7).toUpperCase();
+  start();
 });
 
-document.getElementById("joinRoomBtn").addEventListener("click", () => {
-    username = prompt("Votre nom ?");
-    roomId = prompt("ID du salon ?");
-    start();
+joinBtn.addEventListener("click", () => {
+  username = prompt("Votre nom ?");
+  if (!username) return;
+
+  roomId = prompt("ID du salon ?");
+  if (!roomId) return;
+
+  roomId = roomId.trim().toUpperCase();
+  start();
 });
 
-
-// ================= LANCEMENT PARTIE =================
 function start() {
-    if (!username || !roomId) return;
-
+  setTimeout(() => {
     home.classList.add("hidden");
     game.classList.remove("hidden");
 
@@ -33,52 +39,51 @@ function start() {
     document.getElementById("userLabel").innerText = username;
 
     socket.emit("joinRoom", { roomId, username });
+  }, 0);
 }
 
-
-// ================= PLAYERS =================
+// ===== Players =====
 let socketPlayers = {};
 
 socket.on("playersUpdate", (players) => {
-    socketPlayers = {};
+  socketPlayers = {};
 
-    const playersPanel = document.querySelector(".players-panel");
-    playersPanel.innerHTML = `<div class="title">Players</div>`;
+  const playersPanel = document.querySelector(".players-panel");
+  playersPanel.innerHTML = `<div class="title">Players</div>`;
 
-    Object.entries(players).forEach(([id, name]) => {
-        socketPlayers[id] = name;
+  Object.entries(players).forEach(([id, name]) => {
+    socketPlayers[id] = name;
 
-        const playerDiv = document.createElement("div");
-        playerDiv.className = "player";
+    const playerDiv = document.createElement("div");
+    playerDiv.className = "player";
+    playerDiv.innerHTML = `
+      <img src="Ressources/playerImage.png" alt="player">
+      <span class="player-name">${name}</span>
+    `;
 
-        playerDiv.innerHTML = `
-            <img src="Ressources/playerImage.png" alt="player">
-            <span class="player-name">${name}</span>
-        `;
-
-        playersPanel.appendChild(playerDiv);
-    });
+    playersPanel.appendChild(playerDiv);
+  });
 });
 
-
-// ================= VOTES =================
-document.querySelectorAll(".card").forEach(card => {
-    card.addEventListener("click", () => {
-        socket.emit("vote", { roomId, value: card.dataset.value });
-    });
+// ===== Votes =====
+document.querySelectorAll(".card").forEach((card) => {
+  card.addEventListener("click", () => {
+    if (!roomId) return; // pas de vote avant d'avoir rejoint
+    socket.emit("vote", { roomId, value: card.dataset.value });
+  });
 });
 
 let votes = {};
 socket.on("votesUpdate", (serverVotes) => {
-    votes = serverVotes;
+  votes = serverVotes;
 });
 
-
-// ================= REVEAL =================
+// ===== Reveal =====
 document.querySelector(".reveal-btn").addEventListener("click", () => {
-    const votesByName = {};
-    for (const socketId in votes) {
-        votesByName[socketPlayers[socketId]] = votes[socketId];
-    }
-    alert(JSON.stringify(votesByName, null, 2));
+  const votesByName = {};
+  for (const socketId in votes) {
+    const name = socketPlayers[socketId] || socketId;
+    votesByName[name] = votes[socketId];
+  }
+  alert(JSON.stringify(votesByName, null, 2));
 });

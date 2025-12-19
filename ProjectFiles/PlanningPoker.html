@@ -1,67 +1,55 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8" />
-    <title>Planning Poker</title>
+  <meta charset="UTF-8" />
+  <title>Planning Poker</title>
+  <link rel="stylesheet" href="PlanningPoker.css" />
 
-    <link rel="stylesheet" href="PlanningPoker.css" />
-
-    <!-- Socket.IO AVANT Main.js -->
-    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
-    <script src="Main.js" defer></script>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <script src="Main.js" defer></script>
 </head>
 
-<body class="no-scroll">
-
-<!-- ================= HOME ================= -->
-<section id="home" class="home">
+<body>
+  <!-- HOME -->
+  <section id="home" class="home">
     <h1>Planning Poker</h1>
-
     <div class="home-actions">
-        <button id="createRoomBtn">Créer un salon</button>
-        <button id="joinRoomBtn">Rejoindre un salon</button>
+      <button id="createRoomBtn">Créer un salon</button>
+      <button id="joinRoomBtn">Rejoindre un salon</button>
     </div>
-</section>
+  </section>
 
-<!-- ================= GAME ================= -->
-<section id="game" class="game hidden">
-
-    <header>
-        <span id="roomLabel">Salon</span>
-        <span id="userLabel">Utilisateur</span>
+  <!-- GAME -->
+  <section id="game" class="game hidden">
+    <header class="topbar">
+      <span id="roomLabel">Salon</span>
+      <span id="userLabel">Utilisateur</span>
     </header>
 
     <div class="main-wrapper">
+      <aside class="players-panel">
+        <div class="title">Players</div>
+      </aside>
 
-        <!-- PLAYERS -->
-        <aside class="players-panel">
-            <div class="title">Players</div>
-        </aside>
+      <main class="center-wrapper">
+        <div class="card-grid">
+          <div class="card" data-value="0"><img src="Ressources/cartes_0.svg" alt="0"></div>
+          <div class="card" data-value="1"><img src="Ressources/cartes_1.svg" alt="1"></div>
+          <div class="card" data-value="2"><img src="Ressources/cartes_2.svg" alt="2"></div>
+          <div class="card" data-value="3"><img src="Ressources/cartes_3.svg" alt="3"></div>
+          <div class="card" data-value="5"><img src="Ressources/cartes_5.svg" alt="5"></div>
+          <div class="card" data-value="8"><img src="Ressources/cartes_8.svg" alt="8"></div>
+          <div class="card" data-value="13"><img src="Ressources/cartes_13.svg" alt="13"></div>
+          <div class="card" data-value="20"><img src="Ressources/cartes_20.svg" alt="20"></div>
+          <div class="card" data-value="40"><img src="Ressources/cartes_40.svg" alt="40"></div>
+          <div class="card" data-value="100"><img src="Ressources/cartes_100.svg" alt="100"></div>
+          <div class="card" data-value="coffee"><img src="Ressources/cartes_cafe.svg" alt="coffee"></div>
+          <div class="card" data-value="?"><img src="Ressources/cartes_interro.svg" alt="?"></div>
+        </div>
 
-        <!-- CENTER -->
-        <main class="center-wrapper">
-
-            <div class="card-grid">
-                <div class="card" data-value="0"><img src="Ressources/cartes_0.svg"></div>
-                <div class="card" data-value="1"><img src="Ressources/cartes_1.svg"></div>
-                <div class="card" data-value="2"><img src="Ressources/cartes_2.svg"></div>
-                <div class="card" data-value="3"><img src="Ressources/cartes_3.svg"></div>
-                <div class="card" data-value="5"><img src="Ressources/cartes_5.svg"></div>
-                <div class="card" data-value="8"><img src="Ressources/cartes_8.svg"></div>
-                <div class="card" data-value="13"><img src="Ressources/cartes_13.svg"></div>
-                <div class="card" data-value="20"><img src="Ressources/cartes_20.svg"></div>
-                <div class="card" data-value="40"><img src="Ressources/cartes_40.svg"></div>
-                <div class="card" data-value="100"><img src="Ressources/cartes_100.svg"></div>
-                <div class="card" data-value="coffee"><img src="Ressources/cartes_cafe.svg"></div>
-                <div class="card" data-value="?"><img src="Ressources/cartes_interro.svg"></div>
-            </div>
-
-            <button class="reveal-btn">REVEAL ESTIMATES</button>
-
-        </main>
+        <button class="reveal-btn">REVEAL ESTIMATES</button>
+      </main>
     </div>
-
-</section>
-
+  </section>
 </body>
 </html>
