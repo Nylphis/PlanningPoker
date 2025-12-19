@@ -1,18 +1,6 @@
-/*
-- Affichage et choix des cartes
-- Vote sur les cartes
-- Mise en commun des résultats
-- Validation des choix des joueurs
-- Gestion des tours de jeu
-- Chronomètres
-
-- Comptage des votes et comparaisons des cartes
-- Cas mode strict
-- Cas autre mode (à définir)
-*/
-
 /**
  * Enum for the game modes
+ * @readonly
  * @enum {number}
  */
 const Mode = Object.freeze({
@@ -22,26 +10,28 @@ const Mode = Object.freeze({
 
 /**
  * Enum for the planning poker cards
+ * @readonly
  * @enum {number}
  */
 const Card = Object.freeze({
-    ZERO: 0,
-    HALF: 0.5,
-    ONE: 1,
-    TWO: 2,
-    THREE: 3,
-    FIVE: 5,
-    EIGHT: 8,
-    THIRTEEN: 13,
-    TWENTY: 20,
-    FORTY: 40,
-    HUNDRED: 100,
-    UNKNOWN: -1,
-    COFEE: -2
+    ZERO: "0",
+    HALF: "0/5",
+    ONE: "1",
+    TWO: "2",
+    THREE: "3",
+    FIVE: "5",
+    EIGHT: "8",
+    THIRTEEN: "13",
+    TWENTY: "20",
+    FORTY: "40",
+    HUNDRED: "100",
+    UNKNOWN: "?",
+    COFEE: "Café"
 });
 
+
 /**
- * @return it just return 0 to test the unit testing (+ to test the documentation)
+ * The class of the Player
  */
 class Player {
     /**
@@ -49,7 +39,7 @@ class Player {
      * @param {string} id - The id of the player
      * @param {string} [name=Anonymous] - The name of the player
      */
-    constructor(id, name) {
+    constructor(id, name = "Anonymous") {
         this.id = id;
         this.name = name;
     }
@@ -77,56 +67,122 @@ class Player {
 class PlanningPokerGame {
     /**
      * Create the game object
-     * @param {string} backlogs - The json file including the full backlogs
+     * @param {string} backlog - The json file including the full backlog
      * @param {Mode} mode - The game mode chosen (default = UNANIMITY)
      */
-    constructor(backlogs, mode = Mode.UNANIMITY) {
-        this.backlogs = backlogs;
+    constructor(backlog, mode = Mode.UNANIMITY) {
+        this.backlog = JSON.parse(backlog);
+        this.votedDifficulties = new Array();
         this.gamemode = mode;
         this.players = new Array();
-        this.currentProgress = 0;
         this.currentVotes = new Map();
         // this.chrono = 0;
 
-        players.forEach(player => {
+        this.players.forEach(player => {
             player.obtainGame(this);
         });
     }
     
     /**
+     * Check if there are already progress saved on the backlog
+     */
+    checkProgress() {
+        this.backlog.forEach(item => {
+            if (item.hasOwnProperty("difficulty")) {
+                this.votedDifficulties.push(item.difficulty);
+            }
+            else {
+                return;
+            }
+        });
+    }
+    
+    /**
      * Add a player to this planning poker game
+     * @param {string} player - The player to add (his id)
      */
     addPlayer(player) {
         this.players.push(player);
     }
 
     /**
-     * Vote for the current feature
+     * Remove a player to this planning poker game
+     * @param {string} player - The player to remove (his id)
+     */
+    removePlayer(player) {
+        playerIndex = this.players.indexOf(player);
+        if (playerIndex != -1) {
+            this.players.splice(playerIndex, 1);
+        }
+    }
+
+    /**
+     * Calculate the result of the votes, depending on the gamemode chosen.
+     * Also checks if every players has voted or not before calculating
      */
     calculateResult() {
-        // TODO
+        // Check if every players has voted
+        this.players.forEach(player => {
+            if (!this.currentVotes.has(player)) {
+                console.log("Not every player has finished voting.")
+                return;
+            }
+        });
+        switch (this.gamemode) {
+            case Mode.UNANIMITY:
+                let votes = new Map();
+                this.currentVotes.forEach(vote => {
+                    if (!votes.has(vote)) {
+                        votes.set(vote, 0);
+                    }
+                    votes.set(vote, votes.get(vote)+1);
+                });
+                // If unanimous, difficulty has been voted
+                if (votes.length == 1) {
+                    let result = votes.keys().next().value;
+                    this.votedDifficulties.push(result);
+                }
+                // If not, reset and gotta retry
+                else if (votes.length > 1) {
+                    this.currentVotes.clear();
+                }
+                break;
+            default:
+                break;
+        }
+    }
+
+    /**
+     * Get and return the current task to evaluate of the backlog
+     * @returns {string} The text of the task
+     */
+    getCurrentTask() {
+        let currentProgress = this.votedDifficulties.length;
+        return this.backlog[currentProgress].text;
     }
     
     /**
      * Vote for the current feature
+     * @param {string} player - The player to remove (his id)
+     * @param {string} card - The player to remove (his id)
      */
     vote(player, card) {
         this.currentVotes[this.players.indexOf(player)] = card;
+    }
 
-        // Need to check if every player has voted, if so then call "calculateResult()"
+    /**
+     * 
+     */
+    saveProgress() {
+        // TODO
+    }
+
+    /**
+     * Check and return a boolean if all the backlog's task has been evaluated or not
+     * @returns {boolean} The boolean response
+     */
+    isFinished() {
+        let currentProgress = this.votedDifficulties.length;
+        return currentProgress == this.backlog.length ? true : false;
     }
 }
-
-console.log("hey");
-
-/*
-
-cartes : 0 0.5 1 2 3 5 8 13 20 40 100 ? cofee
-
-> chaque backlog
-- affiche backlog
-- chaque joueur vote (dans le temps imparti, aucun vote = "?")
-- mise en commun -> résultat du mode
-    > succès, on pass au prochain backlog
-    > échec, recommence le tour
-*/
