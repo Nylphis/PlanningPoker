@@ -28,7 +28,7 @@ body {
     display: none !important;
 }
 
-/* HOME */
+/* ========== PANEL HOME ========== */
 .home {
     position: fixed;
     inset: 0;
@@ -60,7 +60,7 @@ body {
     background: var(--bg-hover);
 }
 
-/* GAME plein écran */
+/* ========== PANEL GAME ========== */
 .game {
     position: fixed;
     inset: 0;
@@ -87,7 +87,7 @@ body {
     overflow: hidden;
 }
 
-/* Players */
+/* ========== FENETRE PLAYERS ========== */
 .players-panel {
     width: 260px;
     flex: 0 0 260px;
@@ -126,7 +126,7 @@ body {
     text-overflow: ellipsis;
 }
 
-/* Centre */
+/* ========== CENTRE ========== */
 .center-wrapper {
     flex: 1 1 auto;
     min-width: 0;
@@ -139,7 +139,7 @@ body {
     overflow: hidden;
 }
 
-/* Grid responsive => pas de scroll */
+/* ========== GRILLE CARTES ========== */
 .card-grid {
     width: min(900px, 100%);
     display: grid;

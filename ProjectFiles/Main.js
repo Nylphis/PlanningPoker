@@ -1,16 +1,18 @@
 const socket = io("http://localhost:3001");
 
-// État
+// Constante salon / joueurs
 let roomId = null;
 let username = null;
 
-// DOM
+// Ref DOM
 const home = document.getElementById("home");
 const game = document.getElementById("game");
 
 const createBtn = document.getElementById("createRoomBtn");
 const joinBtn = document.getElementById("joinRoomBtn");
 
+
+// Bouton de création de salon
 createBtn.addEventListener("click", () => {
     username = prompt("Votre nom ?");
     if (!username) return;
@@ -19,6 +21,8 @@ createBtn.addEventListener("click", () => {
     start();
 });
 
+
+// Bouton rejoindre un salon
 joinBtn.addEventListener("click", () => {
     username = prompt("Votre nom ?");
     if (!username) return;
@@ -30,6 +34,8 @@ joinBtn.addEventListener("click", () => {
     start();
 });
 
+
+// Gère la transition entre fenêtre d'acceuil (home) et fenêtre de jeu (game) et 
 function start() {
     home.classList.add("hidden");
     game.classList.remove("hidden");
@@ -40,7 +46,7 @@ function start() {
     socket.emit("joinRoom", { roomId, username });
 }
 
-// ===== Players =====
+// Gestion des joueurs
 let socketPlayers = {};
 
 socket.on("playersUpdate", (players) => {
@@ -63,7 +69,7 @@ socket.on("playersUpdate", (players) => {
     });
 });
 
-// ===== Votes =====
+// Gestion des votes
 document.querySelectorAll(".card").forEach((card) => {
     card.addEventListener("click", () => {
         if (!roomId) return; // pas de vote avant d'avoir rejoint
@@ -76,7 +82,7 @@ socket.on("votesUpdate", (serverVotes) => {
     votes = serverVotes;
 });
 
-// ===== Reveal =====
+// Gestion du reveal des cartes
 document.querySelector(".reveal-btn").addEventListener("click", () => {
     const votesByName = {};
     for (const socketId in votes) {
