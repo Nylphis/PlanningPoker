@@ -21,7 +21,8 @@ io.on("connection", (socket) => {
       rooms[roomId] = {
         hostId: socket.id,
         players: {},
-        votes: {} 
+        votes: {},
+        tasks: []
       };
     }
 
@@ -33,6 +34,17 @@ io.on("connection", (socket) => {
     // Envoi des infos du salon
     io.to(roomId).emit("roomInfo", {hostId: rooms[roomId].hostId});
 
+  });
+
+  socket.on("importTasks", ({roomId, tasks}) => {
+    if(!rooms[roomId]) return;
+
+    // Seul l'hôte peut importer
+    if (rooms[roomId].hostId !== socket.id) return;
+
+    rooms[roomId].tasks = tasks;
+
+    io.to(roomId).emit("tasksUpdate", tasks);
   });
 
   socket.on("vote", ({ roomId, value }) => {

@@ -143,11 +143,19 @@ function parseCSV(csvText){
 
     console.log("Tâches séparées :", tasks);
     renderTasks();
+
+    // Comme seul l'hôte parse, seul l'hôte émet les tasks
+    socket.emit("importTasks", {
+        roomId,
+        tasks
+    });
 }
 
 // Affiche les tâches du CSV
 function renderTasks(){
     const panel = document.getElementById("tasks-panel");
+    if(!panel) return;
+
     panel.innerHTML = "";
     panel.classList.remove("hidden");
 
@@ -158,6 +166,12 @@ function renderTasks(){
         panel.appendChild(div);
     });
 }
+
+socket.on("tasksUpdate", (serverTasks) => {
+    tasks = serverTasks;
+    console.log("Tâches reçues du serveur :", tasks);
+    renderTasks();
+});
 
 // Gestion des votes
 document.querySelectorAll(".card").forEach((card) => {
