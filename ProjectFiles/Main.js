@@ -203,7 +203,7 @@ socket.on("taskSelected", (task) => {
 
     showCurrentTask(task);
 
-    const panel = document.getElementById("task-panel");
+    const panel = document.getElementById("tasks-panel");
     if(panel){
         panel.classList.add("hidden");
     }
@@ -235,7 +235,7 @@ function updateTaskVotesUI() {
 
 function showCurrentTask(task) {
     const div = document.getElementById("current-task");
-    if(div || !task) return;
+    if(!div || !task) return;
 
     div.innerText = `Tâche en cours : ${task.name}`;
     div.classList.remove("hidden");
