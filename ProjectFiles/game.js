@@ -1,3 +1,5 @@
+const fs = require('fs');
+
 /**
  * Enum for the game modes
  * @readonly
@@ -5,61 +7,8 @@
  */
 const Mode = Object.freeze({
     UNANIMITY: 0,
-    TMP: 1
+    AVERAGE: 1
 });
-
-/**
- * Enum for the planning poker cards
- * @readonly
- * @enum {number}
- */
-const Card = Object.freeze({
-    ZERO: "0",
-    HALF: "0/5",
-    ONE: "1",
-    TWO: "2",
-    THREE: "3",
-    FIVE: "5",
-    EIGHT: "8",
-    THIRTEEN: "13",
-    TWENTY: "20",
-    FORTY: "40",
-    HUNDRED: "100",
-    UNKNOWN: "?",
-    COFEE: "Café"
-});
-
-
-/**
- * The class of the Player
- */
-class Player {
-    /**
-     * Create a player object
-     * @param {string} id - The id of the player
-     * @param {string} [name=Anonymous] - The name of the player
-     */
-    constructor(id, name = "Anonymous") {
-        this.id = id;
-        this.name = name;
-    }
-
-    /**
-     * Change the name of the player
-     * @param {string} name - The new name of the player
-     */
-    changeName(name) {
-        this.name = name;
-    }
-
-    /**
-     * Let the player get a reference to the game
-     * @param {PlanningPokerGame} game - The planning poker game
-     */
-    obtainGame(game) {
-        this.game = game;
-    }
-}
 
 /**
  * The main class of the game
@@ -67,20 +16,16 @@ class Player {
 class PlanningPokerGame {
     /**
      * Create the game object
-     * @param {string} backlog - The json file including the full backlog
-     * @param {Mode} mode - The game mode chosen (default = UNANIMITY)
+     * @param {string} backlogFileName - The name of the backlog file to read
+     * @param {Mode} [mode=Mode.UNANIMITY] - The game mode chosen (default = UNANIMITY)
      */
-    constructor(backlog, mode = Mode.UNANIMITY) {
-        this.backlog = JSON.parse(backlog);
+    constructor(backlogFileName, mode = Mode.UNANIMITY) {
+        this.backlog = JSON.parse(fs.readFileSync(backlogFileName));
         this.votedDifficulties = new Array();
         this.gamemode = mode;
         this.players = new Array();
         this.currentVotes = new Map();
-        // this.chrono = 0;
-
-        this.players.forEach(player => {
-            player.obtainGame(this);
-        });
+        this.firstTurn = true;
     }
     
     /**
@@ -110,15 +55,39 @@ class PlanningPokerGame {
      * @param {string} player - The player to remove (his id)
      */
     removePlayer(player) {
-        playerIndex = this.players.indexOf(player);
+        let playerIndex = this.players.indexOf(player);
         if (playerIndex != -1) {
             this.players.splice(playerIndex, 1);
+            if (this.currentVotes.has(player)) {
+                this.currentVotes.delete(player);
+            }
         }
     }
 
     /**
-     * Calculate the result of the votes, depending on the gamemode chosen.
-     * Also checks if every players has voted or not before calculating
+     * Calculate which is the nearest card based on the average obtained of the votes
+     * @returns {string} The card
+     */
+    getNearestCardToAverage(avg) {
+        if (avg < 0.25) { return "0"; } else
+        if (avg < 0.75) { return "0/5"; } else
+        if (avg < 1.5) { return "1"; } else
+        if (avg < 2.5) { return "2"; } else
+        if (avg < 4.0) { return "3"; } else
+        if (avg < 6.5) { return "5"; } else
+        if (avg < 10.5) { return "8"; } else
+        if (avg < 16.5) { return "13"; } else
+        if (avg < 30.0) { return "20"; } else
+        if (avg < 70.0) { return "40"; }
+        else { return "100"; }
+    }
+
+    /**
+     * Calculate the result of the votes, depending on the gamemode chosen
+     * Also check if every player has voted or not before proceeding further to calculate
+     * Will either return the voted card, or nothing depending on the success
+     * In either case, the votes will be reset and players will need to vote again
+     * @returns {string} The card that has been voted if successful, if not return an empty string, and undefined if not all players have voted
      */
     calculateResult() {
         // Check if every players has voted
@@ -128,24 +97,71 @@ class PlanningPokerGame {
                 return;
             }
         });
+
+        let votes = new Map();
+        this.currentVotes.forEach(vote => {
+            if (!votes.has(vote)) {
+                votes.set(vote, 0);
+            }
+            votes.set(vote, votes.get(vote)+1);
+        });
+
+        // If all has voted the cofee break
+        if (votes.length == 1 && votes.has("Café")) {
+            this.currentVotes.clear();
+            this.firstTurn = true;
+            return "Café";
+        }
+
+        if (this.firstTurn) {
+            // If all votes are unanimous, difficulty has been voted
+            if (votes.length == 1) {
+                let result = votes.keys().next().value;
+                this.votedDifficulties.push(result);
+                return result;
+            }
+            // If not, reset and gotta retry
+            else if (votes.length > 1) {
+                this.currentVotes.clear();
+                this.firstTurn = false;
+                return "";
+            }
+        }
+
         switch (this.gamemode) {
             case Mode.UNANIMITY:
-                let votes = new Map();
-                this.currentVotes.forEach(vote => {
-                    if (!votes.has(vote)) {
-                        votes.set(vote, 0);
-                    }
-                    votes.set(vote, votes.get(vote)+1);
-                });
-                // If unanimous, difficulty has been voted
+                // If all votes are unanimous, difficulty has been voted
                 if (votes.length == 1) {
                     let result = votes.keys().next().value;
                     this.votedDifficulties.push(result);
+                    return result;
                 }
                 // If not, reset and gotta retry
                 else if (votes.length > 1) {
                     this.currentVotes.clear();
+                    return "";
                 }
+                break;
+            case Mode.AVERAGE:
+                let total = 0;
+                let count = 0;
+                for (const [key, value] of votes.entries()) {
+                    if (key == "?" || key == "Café") {
+                        continue;
+                    }
+                    else if (key == "0/5") {
+                        total += 0.5;
+                        count += value;
+                        continue;
+                    }
+                    else {
+                        total += key * value;
+                        count += value;
+                    }
+                }
+                let result = this.getNearestCardToAverage(total / count);
+                this.votedDifficulties.push(result);
+                return result;
                 break;
             default:
                 break;
@@ -163,20 +179,33 @@ class PlanningPokerGame {
     
     /**
      * Vote for the current feature
-     * @param {string} player - The player to remove (his id)
-     * @param {string} card - The player to remove (his id)
+     * @param {string} player - The player who is voting (his id)
+     * @param {string} card - The card he choosed
      */
     vote(player, card) {
-        this.currentVotes[this.players.indexOf(player)] = card;
+        this.currentVotes[player] = card;
     }
 
     /**
-     * 
+     * Write a new json backlog file where the progress with the difficulties voted, has been saved
+     * @param {string} [saveFileName=""] - The name of the save file (default = "")
      */
-    saveProgress() {
-        // TODO
+    saveProgress(saveFileName = "") {
+        let savedBacklog = JSON.parse(JSON.stringify(this.backlog));
+        let name = saveFileName ? saveFileName : "save-" + this.backlogFileName;
+        for (const [i, diff] of this.votedDifficulties.entries()) {
+            savedBacklog[i].difficulty = diff;
+        }
+        fs.writeFile(name, JSON.stringify(savedBacklog), 'utf8', (err) => {
+            if (err) {
+                console.log("Error: Writing progress to json file failed");
+            }
+            else {
+                console.log("Progress saved to '" + name + "'.");
+            }
+        });
+    
     }
-
     /**
      * Check and return a boolean if all the backlog's task has been evaluated or not
      * @returns {boolean} The boolean response
@@ -186,3 +215,17 @@ class PlanningPokerGame {
         return currentProgress == this.backlog.length ? true : false;
     }
 }
+
+let game = new PlanningPokerGame("backlog.json");
+game.addPlayer("id_1");
+game.addPlayer("id_2");
+game.addPlayer("id_3");
+game.addPlayer("id_4");
+console.log(game.players);
+game.vote("id_2", "5");
+game.vote("id_3", "20");
+console.log(game.currentVotes);
+game.removePlayer("id_3");
+console.log(game.players);
+console.log(game.currentVotes); // To Continue : the vote of the deleted player isn't deleted !
+
