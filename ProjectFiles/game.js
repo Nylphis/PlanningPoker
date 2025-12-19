@@ -20,12 +20,15 @@ class PlanningPokerGame {
      * @param {Mode} [mode=Mode.UNANIMITY] - The game mode chosen (default = UNANIMITY)
      */
     constructor(backlogFileName, mode = Mode.UNANIMITY) {
+        this.backlogFileName = backlogFileName;
         this.backlog = JSON.parse(fs.readFileSync(backlogFileName));
         this.votedDifficulties = new Array();
         this.gamemode = mode;
         this.players = new Array();
         this.currentVotes = new Map();
         this.firstTurn = true;
+
+        this.checkProgress();
     }
     
     /**
@@ -91,12 +94,24 @@ class PlanningPokerGame {
      */
     calculateResult() {
         // Check if every players has voted
+        let missingVote = false;
         this.players.forEach(player => {
-            if (!this.currentVotes.has(player)) {
-                console.log("Not every player has finished voting.")
+            if (missingVote) {
                 return;
             }
+            if (!this.currentVotes.has(player)) {
+                console.log("Not every player has finished voting.");
+                missingVote = true;
+            }
         });
+        if (missingVote) {
+            return;
+        }
+        
+        if (this.isFinished()) {
+            console.log("No more calculating votes ! The planking poker game has ended");
+            return;
+        }
 
         let votes = new Map();
         this.currentVotes.forEach(vote => {
@@ -107,7 +122,7 @@ class PlanningPokerGame {
         });
 
         // If all has voted the cofee break
-        if (votes.length == 1 && votes.has("Café")) {
+        if (votes.size == 1 && votes.has("Café")) {
             this.currentVotes.clear();
             this.firstTurn = true;
             return "Café";
@@ -115,13 +130,13 @@ class PlanningPokerGame {
 
         if (this.firstTurn) {
             // If all votes are unanimous, difficulty has been voted
-            if (votes.length == 1) {
+            if (votes.size == 1) {
                 let result = votes.keys().next().value;
                 this.votedDifficulties.push(result);
                 return result;
             }
             // If not, reset and gotta retry
-            else if (votes.length > 1) {
+            else if (votes.size > 1) {
                 this.currentVotes.clear();
                 this.firstTurn = false;
                 return "";
@@ -131,13 +146,13 @@ class PlanningPokerGame {
         switch (this.gamemode) {
             case Mode.UNANIMITY:
                 // If all votes are unanimous, difficulty has been voted
-                if (votes.length == 1) {
+                if (votes.size == 1) {
                     let result = votes.keys().next().value;
                     this.votedDifficulties.push(result);
                     return result;
                 }
                 // If not, reset and gotta retry
-                else if (votes.length > 1) {
+                else if (votes.size > 1) {
                     this.currentVotes.clear();
                     return "";
                 }
@@ -173,6 +188,9 @@ class PlanningPokerGame {
      * @returns {string} The text of the task
      */
     getCurrentTask() {
+        if (this.isFinished()) {
+            return "The entirety of the backlog has been evaluated.";
+        }
         let currentProgress = this.votedDifficulties.length;
         return this.backlog[currentProgress].text;
     }
@@ -183,7 +201,11 @@ class PlanningPokerGame {
      * @param {string} card - The card he choosed
      */
     vote(player, card) {
-        this.currentVotes[player] = card;
+        if (this.isFinished()) {
+            console.log("No more vote ! The planking poker game has ended");
+            return;
+        }
+        this.currentVotes.set(player, card);
     }
 
     /**
@@ -212,20 +234,6 @@ class PlanningPokerGame {
      */
     isFinished() {
         let currentProgress = this.votedDifficulties.length;
-        return currentProgress == this.backlog.length ? true : false;
+        return currentProgress >= this.backlog.length ? true : false;
     }
 }
-
-let game = new PlanningPokerGame("backlog.json");
-game.addPlayer("id_1");
-game.addPlayer("id_2");
-game.addPlayer("id_3");
-game.addPlayer("id_4");
-console.log(game.players);
-game.vote("id_2", "5");
-game.vote("id_3", "20");
-console.log(game.currentVotes);
-game.removePlayer("id_3");
-console.log(game.players);
-console.log(game.currentVotes); // To Continue : the vote of the deleted player isn't deleted !
-
