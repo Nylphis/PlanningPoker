@@ -234,3 +234,11 @@ body {
     background: #3e5c76;
     font-weight: 600;
 }
+
+.current-task{
+    padding: 10px 20px;
+    border-radius: 20px;
+    background: #445d48;
+    font-weight: 600;
+    margin-bottom: 10px;
+}

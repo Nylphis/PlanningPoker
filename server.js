@@ -23,7 +23,8 @@ io.on("connection", (socket) => {
         players: {},
         votes: {},
         tasks: [],
-        taskVotes: {}
+        taskVotes: {},
+        currentTask:null
       };
     }
 
@@ -49,11 +50,46 @@ io.on("connection", (socket) => {
   });
 
   socket.on("voteTask", ({ roomId, taskId }) => {
-    if(!rooms[roomId]) return;
+    const room = rooms[roomId];
+    if(!room) return;
+ 
+    // Enregistre (ou remplace) le vote
+    room.taskVotes[socket.id] = taskId;
 
-    rooms[roomId].taskVotes[socket.id] = taskId;
+    // Spread l'état des votes
+    io.to(roomId).emit("taskVotesUpdate", room.taskVotes);
 
-    io.to(roomId).emit("taskVotesUpdate", rooms[roomId].taskVotes);
+    const playerCount = Object.keys(room.players).length;
+    const voteCount = Object.keys(room.taskVotes).length;
+
+    // Si tout le monde a voté
+    if(voteCount === playerCount) {
+      // Compte les votes par tâches
+      const counts = {};
+      Object.values(room.taskVotes).forEach(id => {
+        counts[id] = (counts[id] || 0) + 1;
+      });
+
+      // trouve la tâche gagnante
+      let winningTaskId = null;
+      let maxVotes = -1;
+
+      for (const [taskId, count] of Object.entries(counts)) {
+        if(count > maxVotes) {
+          maxVotes = count;
+          winningTaskId = taskId;
+        }
+      }
+
+      room.currentTask = room.tasks.find(t => t.id === winningTaskId) || null;
+
+      // reset les votes après la décision de la winning task
+      room.taskVotes = {};
+
+      // envoi un msg aux clients pour les prévenir
+      io.to(roomId).emit("taskSelected", room.currentTask);
+      io.to(roomId).emit("taskVotesUpdate", {});
+    }
   });
 
   socket.on("vote", ({ roomId, value }) => {

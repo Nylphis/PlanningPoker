@@ -7,6 +7,7 @@ let isHost = false;
 let hostId = null;
 let tasks = [];
 let taskVotes = {};
+let currentTask = null;
 
 // Ref DOM
 const home = document.getElementById("home");
@@ -154,6 +155,8 @@ function parseCSV(csvText){
 
 // Affiche les tâches du CSV
 function renderTasks(){
+    if(currentTask) return;
+    
     const panel = document.getElementById("tasks-panel");
     if(!panel) return;
 
@@ -191,7 +194,20 @@ socket.on("taskVotesUpdate", (serverVotes) => {
     console.log("taskUpdate up, isHost = ", isHost);
     taskVotes = serverVotes;
     updateTaskVotesUI();
-})
+});
+
+socket.on("taskSelected", (task) => {
+    currentTask = task;
+
+    console.log("Tâche sélectionnée : ", task);
+
+    showCurrentTask(task);
+
+    const panel = document.getElementById("task-panel");
+    if(panel){
+        panel.classList.add("hidden");
+    }
+});
 
 function updateTaskVotesUI() {
     const counts = {};
@@ -215,6 +231,14 @@ function updateTaskVotesUI() {
         taskE1.innerText = `${tasks.find(t => t.id === taskId)?.name} (${votes})`;
     });
 
+}
+
+function showCurrentTask(task) {
+    const div = document.getElementById("current-task");
+    if(div || !task) return;
+
+    div.innerText = `Tâche en cours : ${task.name}`;
+    div.classList.remove("hidden");
 }
 
 // Gestion des votes
