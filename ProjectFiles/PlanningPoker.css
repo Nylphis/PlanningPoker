@@ -199,3 +199,23 @@ body {
 .import-btn:hover{
     background: var(--bg-hover);
 }
+
+/* ========== AFFICHAGE TACHES ========== */
+.tasks-panel {
+    width: 100%;
+    max-width: 900px;
+    background: var(--bg-panel);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+}
+
+.task {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+}
+
+.task:last-child{
+    border-bottom: none;
+}

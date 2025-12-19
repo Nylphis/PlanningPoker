@@ -53,6 +53,8 @@ socket.on("roomInfo", ({hostId: serverHostId}) => {
     else{
         hostTools.classList.add("hidden");
     }
+
+    console.log("DEBUG isHost =", isHost);
 })
 
 // Gère la transition entre fenêtre d'acceuil (home) et fenêtre de jeu (game) et 
@@ -64,6 +66,9 @@ function start() {
     document.getElementById("userLabel").innerText = username;
 
     socket.emit("joinRoom", { roomId, username });
+
+    //Lance la possibilité de charger un csv
+    setupCSVImport();
 }
 
 // Gestion des joueurs
@@ -80,22 +85,79 @@ socket.on("playersUpdate", (players) => {
 
         const playerDiv = document.createElement("div");
         playerDiv.className = "player";
-        playerDiv.innerHTML = `
-      <img src="Ressources/playerImage.png" alt="player">
-      <span class="player-name">${name}</span>
-    `;
+        playerDiv.innerHTML = 
+        `<img src="Ressources/playerImage.png" alt="player">
+        <span class="player-name">${name}</span>`;
 
         playersPanel.appendChild(playerDiv);
     });
 });
 
-// Import du CSV
-csvInput.addEventListener("change", () => {
-    if(!csvInput.files.lenght) return;
+// Setup l'import du csv et lance son découpage
+function setupCSVImport() {
+    const csvInput = document.getElementById("csvInput");
+    if(!csvInput){
+        console.error("csvInput introuvable dans le DOM");
+        return;
+    }
 
-    const file = csvInput.files[0];
-    console.log("CSV choisit :", file.name)
-})
+    // Import du CSV
+    csvInput.addEventListener("change", () => {
+        console.log("fichier sélectionné");
+        
+        if(!csvInput.files.lenght || !isHost) {
+            console.warn("Pas de fichier ou pas d'hôte");
+            return;
+        }
+
+        const file = event.target.files[0];
+        const reader = new FileReader();
+
+        reader.onload = (e) => {
+            console.log("Lecture du fichier ok");
+            parseCSV(e.target.result);
+        };
+
+        reader.readAsText(file, "UTF-8");
+        // console.log("CSV choisit :", file.name);
+        console.log("DEBUG change event, isHost = ", isHost);
+    });
+
+}
+
+// Lecture du CSV
+function parseCSV(csvText){
+    const lines = csvText.split("\n").map(line => line.trim()).filter(Boolean);
+
+    // Suppression de l'entête
+    lines.shift();
+
+    tasks = lines.map(line => {
+        const [id, name] = line.split(",");
+
+        return {
+            id: id.trim(),
+            name: name.trim()
+        };
+    });
+
+    console.log("Tâches séparées :", tasks);
+    renderTasks();
+}
+
+// Affiche les tâches du CSV
+function renderTasks(){
+    const panel = document.getElementById("tasks-panel");
+    panel.innerHTML = "";
+    panel.classList.remove("hidden");
+
+    tasks.forEach(task => {
+        const div = document.createElement("div");
+        div.className = "task";
+        div.innerText = `${task.id} - ${task.name}`;
+        panel.appendChild(div);
+    });
+}
 
 // Gestion des votes
 document.querySelectorAll(".card").forEach((card) => {
