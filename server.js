@@ -22,7 +22,8 @@ io.on("connection", (socket) => {
         hostId: socket.id,
         players: {},
         votes: {},
-        tasks: []
+        tasks: [],
+        taskVotes: {}
       };
     }
 
@@ -45,6 +46,14 @@ io.on("connection", (socket) => {
     rooms[roomId].tasks = tasks;
 
     io.to(roomId).emit("tasksUpdate", tasks);
+  });
+
+  socket.on("voteTask", ({ roomId, taskId }) => {
+    if(!rooms[roomId]) return;
+
+    rooms[roomId].taskVotes[socket.id] = taskId;
+
+    io.to(roomId).emit("taskVotesUpdate", rooms[roomId].taskVotes);
   });
 
   socket.on("vote", ({ roomId, value }) => {

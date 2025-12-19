@@ -6,6 +6,7 @@ let username = null;
 let isHost = false;
 let hostId = null;
 let tasks = [];
+let taskVotes = {};
 
 // Ref DOM
 const home = document.getElementById("home");
@@ -162,16 +163,59 @@ function renderTasks(){
     tasks.forEach(task => {
         const div = document.createElement("div");
         div.className = "task";
-        div.innerText = `${task.id} - ${task.name}`;
+        div.dataset.taskId = task.id;
+        div.innerText = task.name;
+
+        div.addEventListener("click", () => {
+            socket.emit("voteTask", {
+                roomId,
+                taskId: task.id
+            });
+        });
+
         panel.appendChild(div);
     });
+
+    updateTaskVotesUI();
 }
 
+// Maj des données des tasks
 socket.on("tasksUpdate", (serverTasks) => {
     tasks = serverTasks;
     console.log("Tâches reçues du serveur :", tasks);
     renderTasks();
 });
+
+// Maj de l'affichage des taches
+socket.on("taskVotesUpdate", (serverVotes) => {
+    console.log("taskUpdate up, isHost = ", isHost);
+    taskVotes = serverVotes;
+    updateTaskVotesUI();
+})
+
+function updateTaskVotesUI() {
+    const counts = {};
+
+    // Comptage des votes par tâche
+    Object.values(taskVotes).forEach(taskId => {
+        counts[taskId] = (counts[taskId] || 0) + 1;
+    });
+
+    document.querySelectorAll(".task").forEach(taskE1 => {
+        const taskId = taskE1.dataset.taskId;
+        const votes = counts[taskId] || 0;
+
+        if(taskVotes[socket.id] === taskId){
+            taskE1.classList.add("voted");
+        }
+        else{
+            taskE1.classList.remove("voted");
+        }
+
+        taskE1.innerText = `${tasks.find(t => t.id === taskId)?.name} (${votes})`;
+    });
+
+}
 
 // Gestion des votes
 document.querySelectorAll(".card").forEach((card) => {

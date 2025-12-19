@@ -219,3 +219,18 @@ body {
 .task:last-child{
     border-bottom: none;
 }
+
+/* ========== VOTE TACHES ========== */
+.task{
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.task:hover{
+    background: var(--bg-hover);
+}
+
+.task.voted{
+    background: #3e5c76;
+    font-weight: 600;
+}
