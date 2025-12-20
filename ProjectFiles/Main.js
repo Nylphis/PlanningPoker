@@ -1,12 +1,29 @@
+/**
+ * Client web du Planning Poker
+ */
+
 const socket = io("http://localhost:3001");
 
 // Constante salon / joueurs
+/** @type {string|null} */
 let roomId = null;
+
+/** @type {string|null} */
 let username = null;
+
+/** @type {boolean} */
 let isHost = false;
+
+/** @type {string|null} */
 let hostId = null;
+
+/** @type {Array<Object>} */
 let tasks = [];
+
+/** @type {Object} */
 let taskVotes = {};
+
+/** @type {Object|null} */
 let currentTask = null;
 
 // Ref DOM
@@ -137,6 +154,10 @@ function setupCSVImport() {
 }
 
 // Lecture du CSV
+
+/**
+ * @param {string} csvText
+ */
 function parseCSV(csvText){
     const lines = csvText.split("\n").map(line => line.trim()).filter(Boolean);
 
@@ -170,6 +191,9 @@ function parseCSV(csvText){
 }
 
 // Affiche les tâches du CSV
+/**
+ * @param {Object} task
+ */
 function renderTasks(){
     if(currentTask) return;
     
@@ -225,6 +249,10 @@ socket.on("taskSelected", (task) => {
     }
 });
 
+/**
+ * Refresh les tâches affichées
+ * @param {Object} task
+ */
 function updateTaskVotesUI() {
     const counts = {};
 
@@ -249,6 +277,10 @@ function updateTaskVotesUI() {
 
 }
 
+/**
+ * Affiche la tâche courante
+ * @param {Object} task
+ */
 function showCurrentTask(task) {
     const div = document.getElementById("current-task");
     if(!div || !task) return;

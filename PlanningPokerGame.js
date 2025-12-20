@@ -1,29 +1,54 @@
+/**
+ * Enum des modes de jeu
+ * @readonly
+ * @enum {number}
+ */
 const Mode = Object.freeze({
   UNANIMITY: 0,
   AVERAGE: 1
 });
 
 class PlanningPokerGame {
+  /**
+   * @param {Array<Object>} tasks
+   * @param {Mode} [mode=Mode.UNANIMITY]
+   */
+  
   constructor(tasks, mode = Mode.UNANIMITY) {
     this.setBacklog(tasks);
     this.setMode(mode);
 
+    /** @type {Set<string>} */
     this.players = new Set();
+
+    /** @type {Map<string, string>} */
     this.currentVotes = new Map();
 
+    /** @type {boolean} */
     this.firstTurn = true;
+
+    /** @type {Object|null} */
     this.lastResolution = null;
   }
 
+  /**
+   * @param {Array<Object>} tasks
+   */
   setBacklog(tasks) {
     this.tasks = Array.isArray(tasks) ? tasks : [];
     this.currentTaskId = null;
   }
 
+  /**
+   * @param {Mode} mode
+   */
   setMode(mode) {
     this.mode = mode;
   }
 
+  /**
+   * @param {string} taskId
+   */
   setCurrentTaskById(taskId) {
     this.currentTaskId = taskId;
 
@@ -33,6 +58,9 @@ class PlanningPokerGame {
     this.currentVotes.clear();
   }
 
+  /**
+   * @returns {Object|null}
+   */
   getCurrentTask() {
     if (!this.currentTaskId) return null;
     return this.tasks.find(t => t.id === this.currentTaskId) || null;
@@ -40,20 +68,35 @@ class PlanningPokerGame {
 
 
   // ========== PLAYERS ==========
+
+  /**
+   * @param {string} playerId
+   */
   addPlayer(playerId) {
     this.players.add(playerId);
   }
 
+  /**
+   * @param {string} playerId
+   */
   removePlayer(playerId) {
     this.players.delete(playerId);
     this.currentVotes.delete(playerId);
   }
 
   // ========== VOTE ==========
+
+  /**
+   * @param {string} playerId
+   * @param {string} card
+   */
   vote(playerId, card) {
     this.currentVotes.set(playerId, String(card));
   }
 
+  /**
+   * @returns {boolean}
+   */
   everyoneVoted() {
     return this.players.size > 0 && this.currentVotes.size === this.players.size;
   }
@@ -62,25 +105,45 @@ class PlanningPokerGame {
     this.currentVotes.clear();
   }
 
+  /**
+   * @returns {Object}
+   */
   getVotesObject() {
     return Object.fromEntries(this.currentVotes.entries());
   }
 
   // ========== HELPERS ==========
+
+  /**
+   * @param {string} card
+   * @returns {boolean}
+   */
   static isCoffee(card) {
     return card === "coffee";
   }
 
+  /**
+   * @param {string} card
+   * @returns {boolean}
+   */
   static isQuestion(card) {
     return card === "?";
   }
 
+  /**
+   * @param {string} card
+   * @returns {number|null}
+   */
   static toNumeric(card) {
     if (card === "0/5") return 0.5;
     const n = Number(card);
     return Number.isFinite(n) ? n : null;
   }
 
+  /**
+   * @param {number} avg
+   * @returns {string}
+   */
   static getNearestCardToAverage(avg) {
     if (avg < 0.25) return "0";
     if (avg < 0.75) return "0/5";
@@ -96,12 +159,9 @@ class PlanningPokerGame {
   }
   
   /**
-   * 
-   * @returns {Object} result
-   * @returns {"WAIT"|"COFFEE"|"RETRY"|"RESULT"|"NO_TASK"} result.type
-   * @returns {string} [result.value]
-   * 
-   * 
+   * @returns {Object}
+   * @returns {"WAIT"|"COFFEE"|"RETRY"|"RESULT"|"NO_TASK"}
+   * @returns {string}
    */
 
   resolveVotes() {

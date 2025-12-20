@@ -1,3 +1,7 @@
+/**
+ * Serveur Socket.IO du Planning Poker
+ */
+
 const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
@@ -7,6 +11,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: "*" } });
 
+/** @type {Object<string, Object>} */
 let rooms = {};
 
 app.get("/", (req, res) => res.send("Planning Poker serveur OK"));
@@ -14,6 +19,9 @@ app.get("/", (req, res) => res.send("Planning Poker serveur OK"));
 io.on("connection", (socket) => {
   console.log("Un utilisateur s'est connecté:", socket.id);
 
+  /**
+   * @param {{roomId: string, username: string}} data
+   */
   socket.on("joinRoom", ({ roomId, username }) => {
     socket.join(roomId);
 
@@ -46,6 +54,9 @@ io.on("connection", (socket) => {
 
   });
 
+  /**
+   * @param {{roomId: string, tasks: Array<Object>, mode: string}} data
+   */
   socket.on("importTasks", ({roomId, tasks, mode}) => {
     const room = rooms[roomId];
     if(!room) return;
@@ -131,6 +142,10 @@ io.on("connection", (socket) => {
     io.to(roomId).emit("votesUpdate", rooms[roomId].votes);
   });
 
+
+  /**
+   * @param {{roomId: string, card: string}} data
+   */
   socket.on("voteCard", ({ roomId, card }) => {
     const room = rooms[roomId];
     if(!room || !room.game || !room.currentTask) return;
@@ -144,45 +159,12 @@ io.on("connection", (socket) => {
       room.waitingReveal = true;
 
       io.to(roomId).emit("allVoted");
-      /*
-      const resolution = room.game.resolveVotes();
-
-      if(resolution.type === "RETRY"){
-        io.to(roomId).emit("votesUpdate", {});
-        io.to(roomId).emit("roundRetry");
-        return;
-      }
-
-      if(resolution.type === "COFFEE"){
-        io.to(roomId).emit("votesUpdate", {});
-        io.to(roomId).emit("coffeeBreak");
-        return;
-      }
-
-      if(resolution.type === "RESULT"){
-        const result = resolution.value;
-
-        room.currentTask.difficulty = result;
-
-        room.tasks = room.tasks.filter(t => t.id !== room.currentTask.id);
-
-        const finishedTask = room.currentTask;
-        room.currentTask = null;
-
-        io.to(roomId).emit("cardResult", {
-          task: finishedTask,
-          value: result
-        });
-
-        io.to(roomId).emit("taskCleared");
-        io.to(roomId).emit("votesUpdate", {});
-        io.to(roomId).emit("tasksUpdate", room.tasks);
-        return;
-      }
-      */
     }
   });
 
+  /**
+   * @param {{roomId: string}} data
+   */
   socket.on("reveal", ({ roomId }) => {
     const room = rooms[roomId];
     if(!room || !room.game) return;
