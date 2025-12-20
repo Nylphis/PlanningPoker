@@ -286,3 +286,11 @@ document.querySelector(".reveal-btn").addEventListener("click", () => {
     }
     alert(JSON.stringify(votesByName, null, 2));
 });
+
+socket.on("roundRetry", () => {
+    alert("Pas d'unanimité au premier tour, revote.")
+});
+
+socket.on("coffeeBreak", () => {
+    alert("Pause café !")
+});

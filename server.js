@@ -125,26 +125,40 @@ io.on("connection", (socket) => {
     io.to(roomId).emit("votesUpdate", room.game.getVotesObject());
 
     if (room.game.everyoneVoted()){
-      const result = room.game.calculateResult(); // vide les votes
+      const resolution = room.game.resolveVotes();
 
-      // Marquer la difficulté sur la tâche en cours
-      room.currentTask.difficulty = result;
+      if(resolution.type === "RETRY"){
+        io.to(roomId).emit("votesUpdate", {});
+        io.to(roomId).emit("roundRetry");
+        return;
+      }
 
-      // retirer cette tache de la liste des taches restante
-      room.tasks = room.tasks.filter(t => t.id !== room.currentTask.id);
+      if(resolution.type === "COFFEE"){
+        io.to(roomId).emit("votesUpdate", {});
+        io.to(roomId).emit("coffeeBreak");
+        return;
+      }
 
-      // fin de la tache en cours
-      const finishedTask = room.currentTask;
-      room.currentTask = null;
-      
-      io.to(roomId).emit("cardResult", {
-        task: finishedTask,
-        value: result
-      });
+      if(resolution.type === "RESULT"){
+        const result = resolution.value;
 
-      io.to(roomId).emit("taskCleared");
-      io.to(roomId).emit("votesUpdate", {});
-      io.to(roomId).emit("tasksUpdate", room.tasks);
+        room.currentTask.difficulty = result;
+
+        room.tasks = room.tasks.filter(t => t.id !== room.currentTask.id);
+
+        const finishedTask = room.currentTask;
+        room.currentTask = null;
+
+        io.to(roomId).emit("cardResult", {
+          task: finishedTask,
+          value: result
+        });
+
+        io.to(roomId).emit("taskCleared");
+        io.to(roomId).emit("votesUpdate", {});
+        io.to(roomId).emit("tasksUpdate", room.tasks);
+        return;
+      }
     }
   });
 
