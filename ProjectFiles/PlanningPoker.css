@@ -242,3 +242,23 @@ body {
     font-weight: 600;
     margin-bottom: 10px;
 }
+
+/* ========== MODE DE JEU ========== */
+.game-mode{
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.game-mode label {
+    font-size: 14px;
+}
+
+.game-mode select {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: none;
+    border-radius: 8px;
+    padding: 6px 10px;
+}

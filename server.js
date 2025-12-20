@@ -43,21 +43,32 @@ io.on("connection", (socket) => {
 
   });
 
-  socket.on("importTasks", ({roomId, tasks}) => {
+  socket.on("importTasks", ({roomId, tasks, mode}) => {
     const room = rooms[roomId];
     if(!room) return;
 
     // Seul l'hôte peut importer
     if (room.hostId !== socket.id) return;
 
+    // Bloque si la partie a déjà commencée
+    if (room.game) return;
+
     room.tasks = tasks;
 
+    const selectedMode = mode === "AVERAGE" ? Mode.AVERAGE : Mode.UNANIMITY;
+
+    room.mode = selectedMode;
+
     // Création du jeu
-    room.game = new PlanningPokerGame(tasks, Mode.UNANIMITY);
+    room.game = new PlanningPokerGame(tasks, selectedMode);
 
     // Sync les joueurs déjà présents
     Object.keys(room.players).forEach((playerId) => room.game.addPlayer(playerId));
 
+    io.to(roomId).emit("modeSelected", {
+      mode: room.mode === Mode.AVERAGE ? "AVERAGE" : "UNANIMITY"
+    });
+    
     io.to(roomId).emit("tasksUpdate", tasks);
   });
 

@@ -17,6 +17,7 @@ const createBtn = document.getElementById("createRoomBtn");
 const joinBtn = document.getElementById("joinRoomBtn");
 
 const hostTools = document.getElementById("host-tools");
+const modeSelect = document.getElementById("modeSelect");
 const csvInput = document.getElementById("csvInput");
 
 // Bouton de création de salon
@@ -146,10 +147,13 @@ function parseCSV(csvText){
     console.log("Tâches séparées :", tasks);
     renderTasks();
 
+    const selectMode = modeSelect ? modeSelect.value : "UNANIMITY";
+
     // Comme seul l'hôte parse, seul l'hôte émet les tasks
     socket.emit("importTasks", {
         roomId,
-        tasks
+        tasks,
+        mode: selectMode
     });
 }
 
@@ -293,4 +297,10 @@ socket.on("roundRetry", () => {
 
 socket.on("coffeeBreak", () => {
     alert("Pause café !")
+});
+
+// Sélection du mode
+socket.on("modeSelected", ({ mode }) => {
+    console.log("Mode de jeu sélectionné : ", mode);
+    alert(`Mode de jeu : ${mode === "AVERAGE" ? "Moyenne" : "Unanimité"}`);
 });

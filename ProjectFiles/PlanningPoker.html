@@ -35,6 +35,13 @@
             <main class="center-wrapper">
                 <!-- Import du CSV -->
                 <div id="host-tools" class="host-tools hidden">
+                    <div class="game_mode">
+                        <label for="modeSelect">Mode de jeu:</label>
+                        <select id="modeSelect">
+                            <option value="UNANIMITY">Unanimité</option>
+                            <option value="AVERAGE">Moyenne</option>
+                        </select>
+                    </div>
                     <label class="import-btn">
                         Importer la liste de tâche en CSV
                         <input type="file" id="csvInput" accept=".csv" hidden />
