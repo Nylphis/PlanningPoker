@@ -288,7 +288,91 @@ class PlanningPokerGame {
   }
 }
 
-module.exports = { PlanningPokerGame, Mode };
+class UnitTestingGame {
+  static getSimpleJsonText() {
+    let json = '[{ "id": "1", "name": "Task 1", "score": "" },{ "id": "2", "name": "Task 2", "score": "" },{ "id": "3", "name": "Task 3", "score": "" }]';
+    return JSON.parse(json);
+  }
+
+  static createGame() {
+    let game = new PlanningPokerGame("");
+    game.setBacklog(UnitTestingGame.getSimpleJsonText());
+    return 0; // Succesfull
+  }
+
+  static addPlayers() {
+    let game = new PlanningPokerGame("");
+    game.setBacklog(UnitTestingGame.getSimpleJsonText());
+    game.addPlayer("id_1");
+    game.addPlayer("id_2");
+    game.addPlayer("id_3");
+    return game.players.size; // Supposed to be 3
+  }
+
+  static removePlayers() {
+    let game = new PlanningPokerGame("");
+    game.setBacklog(UnitTestingGame.getSimpleJsonText());
+    game.addPlayer("id_1");
+    game.addPlayer("id_2");
+    game.addPlayer("id_3");
+    game.removePlayer("id_2");
+    return game.players.size; // Supposed to be 3-1 = 2
+  }
+
+  static successUnanimityVote() {
+    let game = new PlanningPokerGame("");
+    game.setBacklog(UnitTestingGame.getSimpleJsonText());
+    game.addPlayer("id_1");
+    game.addPlayer("id_2");
+    game.addPlayer("id_3");
+    game.setCurrentTaskById("1");
+    game.vote("id_1", "2");
+    game.vote("id_2", "2");
+    game.vote("id_3", "2");
+    return game.resolveVotes().type; // Supposed to be "RESULT"
+  }
+
+  static faillureUnanimityVote() {
+    let game = new PlanningPokerGame("");
+    game.setBacklog(UnitTestingGame.getSimpleJsonText());
+    game.addPlayer("id_1");
+    game.addPlayer("id_2");
+    game.addPlayer("id_3");
+    game.setCurrentTaskById("1");
+    game.vote("id_1", "2");
+    game.vote("id_2", "5");
+    game.vote("id_3", "2");
+    return game.resolveVotes().type; // Supposed to be "RETRY"
+  }
+
+  static coffeBreak() {
+    let game = new PlanningPokerGame("");
+    game.setBacklog(UnitTestingGame.getSimpleJsonText());
+    game.addPlayer("id_1");
+    game.addPlayer("id_2");
+    game.addPlayer("id_3");
+    game.setCurrentTaskById("1");
+    game.vote("id_1", "coffee");
+    game.vote("id_2", "coffee");
+    game.vote("id_3", "coffee");
+    return game.resolveVotes().type; // Supposed to be "COFFEE"
+  }
+
+  static successAverageVoteResult() {
+    let game = new PlanningPokerGame("", Mode.AVERAGE);
+    game.setBacklog(UnitTestingGame.getSimpleJsonText());
+    game.addPlayer("id_1");
+    game.addPlayer("id_2");
+    game.addPlayer("id_3");
+    game.setCurrentTaskById("1");
+    game.vote("id_1", "5");
+    game.vote("id_2", "5");
+    game.vote("id_3", "40");
+    return game.resolveVotes().value; // Supposed to be "20"
+  }
+}
+
+module.exports = { PlanningPokerGame, UnitTestingGame, Mode };
 </code></pre>
         </article>
     </section>
@@ -299,13 +383,13 @@ module.exports = { PlanningPokerGame, Mode };
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="PlanningPokerGame.html">PlanningPokerGame</a></li></ul><h3>Global</h3><ul><li><a href="global.html#Mode">Mode</a></li><li><a href="global.html#currentTask">currentTask</a></li><li><a href="global.html#express">express</a></li><li><a href="global.html#hostId">hostId</a></li><li><a href="global.html#isHost">isHost</a></li><li><a href="global.html#parseCSV">parseCSV</a></li><li><a href="global.html#renderTasks">renderTasks</a></li><li><a href="global.html#roomId">roomId</a></li><li><a href="global.html#rooms">rooms</a></li><li><a href="global.html#showCurrentTask">showCurrentTask</a></li><li><a href="global.html#socket">socket</a></li><li><a href="global.html#taskVotes">taskVotes</a></li><li><a href="global.html#tasks">tasks</a></li><li><a href="global.html#testing">testing</a></li><li><a href="global.html#updateTaskVotesUI">updateTaskVotesUI</a></li><li><a href="global.html#username">username</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="PlanningPokerGame.html">PlanningPokerGame</a></li></ul><h3>Global</h3><ul><li><a href="global.html#Mode">Mode</a></li><li><a href="global.html#currentTask">currentTask</a></li><li><a href="global.html#express">express</a></li><li><a href="global.html#hostId">hostId</a></li><li><a href="global.html#isHost">isHost</a></li><li><a href="global.html#parseCSV">parseCSV</a></li><li><a href="global.html#renderTasks">renderTasks</a></li><li><a href="global.html#roomId">roomId</a></li><li><a href="global.html#rooms">rooms</a></li><li><a href="global.html#showCurrentTask">showCurrentTask</a></li><li><a href="global.html#socket">socket</a></li><li><a href="global.html#taskVotes">taskVotes</a></li><li><a href="global.html#tasks">tasks</a></li><li><a href="global.html#updateTaskVotesUI">updateTaskVotesUI</a></li><li><a href="global.html#username">username</a></li></ul>
 </nav>
 
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Sat Dec 20 2025 14:31:53 GMT+0000 (Coordinated Universal Time)
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Sat Dec 20 2025 16:11:47 GMT+0000 (Coordinated Universal Time)
 </footer>
 
 <script> prettyPrint(); </script>
