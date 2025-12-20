@@ -1,4 +1,4 @@
-# Planning Poker – Application collaborative en temps réel sur navigateur
+## Planning Poker – Application collaborative en temps réel sur navigateur
 
 Application web de Planning Poker permettant à une équipe d’estimer des tâches à partir d’un fichier CSV 
 avec import des tâches, gestion des votes, modes de jeu et export des résultats.
@@ -51,8 +51,35 @@ id,name,score
 
 Un fichier CSV de test est fournit avec le projet à cet emplacement : "./PlanningPoker/ProjectFiles/Ressources/TestTaches.csv"
 
+---
 
 ## Téléchargement du CSV final
 
 Attention, toutes les fenêtres d'alertes doivent être fermées par tous les joueurs avant de télécharger le CSV final,
 il risque sinon de n'être que partiellement à jour.
+
+
+---
+
+## Architecture du projet (faite sur https://tree.nathanfriend.com, plutôt pratique)
+
+.
+└── ./PlanningPoker/
+    ├── ./PlanningPoker/.git
+    ├── ./PlanningPoker/.github                                 # Configuration GitHub
+    ├── ./PlanningPoker/node_modules
+    ├── ./PlanningPoker/ProjectFiles/
+    │   ├── ./PlanningPoker/ProjectFiles/Ressources             # Images et assets (dont CSV tests)
+    │   ├── ./PlanningPoker/ProjectFiles/Main.js                # Logique client (UI + Socket.IO)
+    │   ├── ./PlanningPoker/ProjectFiles/PlanningPoker.css      # Visuel de la page
+    │   └── ./PlanningPoker/ProjectFiles/PlanningPoket.html     # Interface principale
+    ├── ./PlanningPoker/.gitattributes
+    ├── ./PlanningPoker/.php-preview-router.php
+    ├── ./PlanningPoker/babel.config.js
+    ├── ./PlanningPoker/index.js
+    ├── ./PlanningPoker/index.test.js
+    ├── ./PlanningPoker/jsdoc.json
+    ├── ./PlanningPoker/package.json                            # Dépendances et scripts
+    ├── ./PlanningPoker/package-lock.json
+    ├── ./PlanningPoker/PlanningPokerGame.js                    # Moteur de jeu (votes, modes, calculs)
+    └── ./PlanningPoker/server.js                               # Serveur Node.js + Socket.IO
