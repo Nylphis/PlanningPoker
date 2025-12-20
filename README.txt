@@ -76,10 +76,9 @@ il risque sinon de n'être que partiellement à jour.
     ├── ./PlanningPoker/.gitattributes
     ├── ./PlanningPoker/.php-preview-router.php
     ├── ./PlanningPoker/babel.config.js
-    ├── ./PlanningPoker/index.js
-    ├── ./PlanningPoker/index.test.js
     ├── ./PlanningPoker/jsdoc.json
     ├── ./PlanningPoker/package.json                            # Dépendances et scripts
     ├── ./PlanningPoker/package-lock.json
     ├── ./PlanningPoker/PlanningPokerGame.js                    # Moteur de jeu (votes, modes, calculs)
-    └── ./PlanningPoker/server.js                               # Serveur Node.js + Socket.IO
+    ├── ./PlanningPoker/server.js                               # Serveur Node.js + Socket.IO
+    └── ./PlanningPoker/index.test.js
