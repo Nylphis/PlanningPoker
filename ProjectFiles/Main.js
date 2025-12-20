@@ -292,7 +292,7 @@ document.querySelector(".reveal-btn").addEventListener("click", () => {
 });
 
 socket.on("roundRetry", () => {
-    alert("Pas d'unanimité au premier tour, revote.")
+    alert("Votes différents, nouveau tour requis.")
 });
 
 socket.on("coffeeBreak", () => {

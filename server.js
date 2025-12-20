@@ -68,7 +68,7 @@ io.on("connection", (socket) => {
     io.to(roomId).emit("modeSelected", {
       mode: room.mode === Mode.AVERAGE ? "AVERAGE" : "UNANIMITY"
     });
-    
+
     io.to(roomId).emit("tasksUpdate", tasks);
   });
 
@@ -174,13 +174,17 @@ io.on("connection", (socket) => {
   });
 
   socket.on("disconnect", () => {
-    for (const room of Object.values(rooms)) {
-      if(room.players[socket.id]){
+    for (const roomId of Object.keys(rooms)) {
+      const room = rooms[roomId];
+
+      if(room.players[socket.id]) {
         delete room.players[socket.id];
 
         if(room.game){
           room.game.removePlayer(socket.id);
         }
+
+        io.to(roomId).emit("playersUpdate", room.players);
       }
     }
   });

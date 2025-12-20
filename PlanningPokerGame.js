@@ -26,7 +26,10 @@ class PlanningPokerGame {
 
   setCurrentTaskById(taskId) {
     this.currentTaskId = taskId;
-    this.firstTurn = true;
+
+    // on ne force pas l'unanimité au premier tour du mode average
+    this.firstTurn = (this.mode === Mode.UNANIMITY);
+    
     this.currentVotes.clear();
   }
 
