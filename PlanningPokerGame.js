@@ -97,10 +97,10 @@ class PlanningPokerGame {
   
   /**
    * 
-   * @returns {{
-   * type: "WAIT"|"COFFEE"|"RETRY"|"RESULT"|"NO_TASK",
-   * value?: string
-   * }}
+   * @returns {Object} result
+   * @returns {"WAIT"|"COFFEE"|"RETRY"|"RESULT"|"NO_TASK"} result.type
+   * @returns {string} [result.value]
+   * 
    * 
    */
 
