@@ -56,7 +56,9 @@ io.on("connection", (socket) => {
     // Bloque si la partie a déjà commencée
     if (room.game) return;
 
-    room.tasks = tasks;
+    room.originalTasks = JSON.parse(JSON.stringify(tasks));
+    room.tasks = JSON.parse(JSON.stringify(tasks));
+    room.completedTasks = [];
 
     const selectedMode = mode === "AVERAGE" ? Mode.AVERAGE : Mode.UNANIMITY;
 
@@ -213,6 +215,7 @@ io.on("connection", (socket) => {
       room.tasks = room.tasks.filter(t => t.id !== room.currentTask.id);
 
       const finishedTask = room.currentTask;
+      room.completedTasks.push(finishedTask);
       room.currentTask = null;
 
       io.to(roomId).emit("cardResult", {
@@ -241,6 +244,31 @@ io.on("connection", (socket) => {
       }
     }
   });
+
+  socket.on("downloadCSV", ({ roomId }) => {
+    const room = rooms[roomId];
+    if(!room) return;
+
+    //comme pour le reste, seul l'hôte peut dl
+    if(socket.id !== room.hostId) return;
+
+    //map id -> score depuis les taches finies
+    const scoreMap = {};
+    room.completedTasks.forEach(task => {
+      scoreMap[task.id] = task.score ?? "";
+    });
+
+    // reconstruction du CSV
+    let csv = "id,name,score\n";
+
+    room.originalTasks.forEach(task => {
+      const score = scoreMap[task.id] ?? "";
+      csv += `${task.id},${task.name},${task.score}\n`;
+    });
+
+    socket.emit("csvReady", { csv });
+  });
+  
 });
 
 server.listen(3001, () => {

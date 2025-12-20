@@ -19,6 +19,14 @@ const joinBtn = document.getElementById("joinRoomBtn");
 const hostTools = document.getElementById("host-tools");
 const modeSelect = document.getElementById("modeSelect");
 const csvInput = document.getElementById("csvInput");
+const downloadCsvBtn = document.getElementById("downloadCsvBtn");
+
+if (downloadCsvBtn) {
+    downloadCsvBtn.addEventListener("click", () => {
+        if (!isHost) return;
+        socket.emit("downloadCSV", { roomId });
+    });
+}
 
 // Bouton de création de salon
 createBtn.addEventListener("click", () => {
@@ -313,4 +321,19 @@ socket.on("coffeeBreak", () => {
 socket.on("modeSelected", ({ mode }) => {
     console.log("Mode de jeu sélectionné : ", mode);
     alert(`Mode de jeu : ${mode === "AVERAGE" ? "Moyenne" : "Unanimité"}`);
+});
+
+// Téléchargement du CSV
+socket.on("csvReady", ({ csv }) => {
+    const blob = new Blob([csv], {type: "text/csv;charset=utf-8;"});
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `planning_poker_${roomId}.csv`;
+    document.body.appendChild(a);
+    a.click();
+
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
 });
