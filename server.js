@@ -25,7 +25,8 @@ io.on("connection", (socket) => {
         votes: {},
         tasks: [],
         taskVotes: {},
-        currentTask:null
+        currentTask:null,
+        waitingReveal: false
       };
     }
 
@@ -136,6 +137,10 @@ io.on("connection", (socket) => {
     io.to(roomId).emit("votesUpdate", room.game.getVotesObject());
 
     if (room.game.everyoneVoted()){
+      room.waitingReveal = true;
+
+      io.to(roomId).emit("allVoted");
+      /*
       const resolution = room.game.resolveVotes();
 
       if(resolution.type === "RETRY"){
@@ -170,6 +175,52 @@ io.on("connection", (socket) => {
         io.to(roomId).emit("tasksUpdate", room.tasks);
         return;
       }
+      */
+    }
+  });
+
+  socket.on("reveal", ({ roomId }) => {
+    const room = rooms[roomId];
+    if(!room || !room.game) return;
+
+    // que l'hôte peut reveal
+    if (socket.id !== room.hostId) return;
+
+    // rien à reveal
+    if (!room.waitingReveal) return;
+
+    const resolution = room.game.resolveVotes();
+    room.waitingReveal = false;
+
+    if(resolution.type === "RETRY") {
+      io.to(roomId).emit("votesUpdate", {});
+      io.to(roomId).emit("roundRetry");
+      return;
+    }
+
+    if(resolution.type === "COFFEE") {
+      io.to(roomId).emit("votesUpdate", {});
+      io.to(roomId).emit("coffeeBreak");
+      return;
+    }
+
+    if(resolution.type === "RESULT") {
+      const result = resolution.value;
+
+      room.currentTask.difficulty = result;
+      room.tasks = room.tasks.filter(t => t.id !== room.currentTask.id);
+
+      const finishedTask = room.currentTask;
+      room.currentTask = null;
+
+      io.to(roomId).emit("cardResult", {
+        task: finishedTask,
+        value: result
+      });
+
+      io.to(roomId).emit("taskCleared");
+      io.to(roomId).emit("votesUpdate", {});
+      io.to(roomId).emit("tasksUpdate", room.tasks);
     }
   });
 

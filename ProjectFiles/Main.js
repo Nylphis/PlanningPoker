@@ -283,20 +283,26 @@ socket.on("taskCleared", () => {
 
 // Gestion du reveal des cartes
 document.querySelector(".reveal-btn").addEventListener("click", () => {
-    const votesByName = {};
-    for (const socketId in votes) {
-        const name = socketPlayers[socketId] || socketId;
-        votesByName[name] = votes[socketId];
+    if (!isHost) {
+        alert("Seul l'hôte peut révéler les votes.");
+        return;
     }
-    alert(JSON.stringify(votesByName, null, 2));
+
+    socket.io("reveal", {roomId});
+});
+
+socket.on("allVoted", () =>{
+    if(isHost){
+        alert("Tous les joueurs ont voté, vous pouvez révéler.");
+    }
 });
 
 socket.on("roundRetry", () => {
-    alert("Votes différents, nouveau tour requis.")
+    alert("Votes différents, nouveau tour requis.");
 });
 
 socket.on("coffeeBreak", () => {
-    alert("Pause café !")
+    alert("Pause café !");
 });
 
 // Sélection du mode
