@@ -136,11 +136,15 @@ function parseCSV(csvText){
     lines.shift();
 
     tasks = lines.map(line => {
-        const [id, name] = line.split(",");
+        const parts = line.split(",").map(s => s.trim());
+        const id = parts[0] ?? "";
+        const name = parts[1] ?? "";
+        const score = parts[2] ?? "";
 
         return {
-            id: id.trim(),
-            name: name.trim()
+            id,
+            name,
+            score
         };
     });
 
@@ -171,7 +175,7 @@ function renderTasks(){
         const div = document.createElement("div");
         div.className = "task";
         div.dataset.taskId = task.id;
-        div.innerText = task.name;
+        div.innerText = task.score ? `${task.name} (score: ${task.score})`: task.name;
 
         div.addEventListener("click", () => {
             socket.emit("voteTask", {
@@ -259,7 +263,7 @@ socket.on("votesUpdate", (serverVotes) => {
 });
 
 socket.on("cardResult", ({task, value}) => {
-    alert(`Résulat pour "${task.name}" = ${value}`);
+    alert(`Score final pour "${task.name}" : ${value}`);
 
     currentTask = null;
 
@@ -288,7 +292,7 @@ document.querySelector(".reveal-btn").addEventListener("click", () => {
         return;
     }
 
-    socket.io("reveal", {roomId});
+    socket.emit("reveal", {roomId});
 });
 
 socket.on("allVoted", () =>{

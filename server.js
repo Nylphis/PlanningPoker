@@ -24,6 +24,8 @@ io.on("connection", (socket) => {
         players: {},
         votes: {},
         tasks: [],
+        originalTasks: [],
+        completedTasks: [],
         taskVotes: {},
         currentTask:null,
         waitingReveal: false
@@ -207,7 +209,7 @@ io.on("connection", (socket) => {
     if(resolution.type === "RESULT") {
       const result = resolution.value;
 
-      room.currentTask.difficulty = result;
+      room.currentTask.score = result;
       room.tasks = room.tasks.filter(t => t.id !== room.currentTask.id);
 
       const finishedTask = room.currentTask;
