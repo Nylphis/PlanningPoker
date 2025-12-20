@@ -263,12 +263,12 @@ io.on("connection", (socket) => {
 
     room.originalTasks.forEach(task => {
       const score = scoreMap[task.id] ?? "";
-      csv += `${task.id},${task.name},${task.score}\n`;
+      csv += `${task.id},${task.name},${score}\n`;
     });
 
     socket.emit("csvReady", { csv });
   });
-  
+
 });
 
 server.listen(3001, () => {
