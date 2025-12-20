@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: PlanningPokerGame.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: PlanningPokerGame.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>const Mode = Object.freeze({
+  UNANIMITY: 0,
+  AVERAGE: 1
+});
+
+class PlanningPokerGame {
+  constructor(tasks, mode = Mode.UNANIMITY) {
+    this.setBacklog(tasks);
+    this.setMode(mode);
+
+    this.players = new Set();
+    this.currentVotes = new Map();
+
+    this.firstTurn = true;
+    this.lastResolution = null;
+  }
+
+  setBacklog(tasks) {
+    this.tasks = Array.isArray(tasks) ? tasks : [];
+    this.currentTaskId = null;
+  }
+
+  setMode(mode) {
+    this.mode = mode;
+  }
+
+  setCurrentTaskById(taskId) {
+    this.currentTaskId = taskId;
+
+    // on ne force pas l'unanimité au premier tour du mode average
+    this.firstTurn = (this.mode === Mode.UNANIMITY);
+    
+    this.currentVotes.clear();
+  }
+
+  getCurrentTask() {
+    if (!this.currentTaskId) return null;
+    return this.tasks.find(t => t.id === this.currentTaskId) || null;
+  }
+
+
+  // ========== PLAYERS ==========
+  addPlayer(playerId) {
+    this.players.add(playerId);
+  }
+
+  removePlayer(playerId) {
+    this.players.delete(playerId);
+    this.currentVotes.delete(playerId);
+  }
+
+  // ========== VOTE ==========
+  vote(playerId, card) {
+    this.currentVotes.set(playerId, String(card));
+  }
+
+  everyoneVoted() {
+    return this.players.size > 0 &amp;&amp; this.currentVotes.size === this.players.size;
+  }
+
+  clearVotes() {
+    this.currentVotes.clear();
+  }
+
+  getVotesObject() {
+    return Object.fromEntries(this.currentVotes.entries());
+  }
+
+  // ========== HELPERS ==========
+  static isCoffee(card) {
+    return card === "coffee";
+  }
+
+  static isQuestion(card) {
+    return card === "?";
+  }
+
+  static toNumeric(card) {
+    if (card === "0/5") return 0.5;
+    const n = Number(card);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  static getNearestCardToAverage(avg) {
+    if (avg &lt; 0.25) return "0";
+    if (avg &lt; 0.75) return "0/5";
+    if (avg &lt; 1.5) return "1";
+    if (avg &lt; 2.5) return "2";
+    if (avg &lt; 4.0) return "3";
+    if (avg &lt; 6.5) return "5";
+    if (avg &lt; 10.5) return "8";
+    if (avg &lt; 16.5) return "13";
+    if (avg &lt; 30.0) return "20";
+    if (avg &lt; 70.0) return "40";
+    return "100";
+  }
+  
+  /**
+   * 
+   * @returns {Object} result
+   * @returns {"WAIT"|"COFFEE"|"RETRY"|"RESULT"|"NO_TASK"} result.type
+   * @returns {string} [result.value]
+   * 
+   * 
+   */
+
+  resolveVotes() {
+
+    // pas de tâche active = rien à faire
+    if(!this.currentTaskId){
+      return {type: "NO_TASK"};
+    }
+
+    // pas encore tous les votes
+    if(!this.everyoneVoted()) {
+      return {type: "WAIT"};
+    }
+
+    // comptage
+    const counts = new Map();
+    for(const vote of this.currentVotes.values()){
+      counts.set(vote, (counts.get(vote) || 0) + 1);
+    }
+
+    // pause café si tous le monde a voté pour
+    if(counts.size === 1 &amp;&amp; counts.has("coffee")) {
+      this.currentVotes.clear();
+      this.firstTurn = true;
+      this.lastResolution = { type: "COFFEE", value: "coffee" };
+      return { type:"COFFEE", value:"coffee"};
+    }
+
+    // Tour 1 : tentative d'unanimité
+    if (this.firstTurn) {
+      if(counts.size === 1){
+        const result = counts.keys().next().value;
+        this.currentVotes.clear();
+        this.firstTurn = true;
+        this.lastResolution = { type: "RESULT", value: result};
+        return { type: "RESULT", value: result};
+      }
+      else {
+        this.currentVotes.clear();
+        this.firstTurn = false;
+        this.lastResolution = { type: "RETRY"};
+        return { type: "RETRY" };
+      }
+    }
+
+    // Tours suivants (selon le mode)
+    if (this.mode == Mode.UNANIMITY) {
+      if (counts.size === 1){
+        const result = counts.keys().next().value;
+        this.currentVotes.clear();
+        this.firstTurn = true;
+        this.lastResolution = { type: "RESULT", value: result };
+        return { type: "RESULT", value:result}
+      }
+      else{
+        this.currentVotes.clear();
+        this.lastResolution = { type:"RETRY" };
+        return {type: "RETRY"};
+      }
+    }
+
+    if (this.mode === Mode.AVERAGE) {
+
+      // moyenne : ignore ? et café
+      let total = 0;
+      let count = 0;
+
+      for ( const [card, nb] of counts.entries()) {
+        if (PlanningPokerGame.isQuestion(card) || PlanningPokerGame.isCoffee(card)) {
+          continue;
+        }
+        const val = PlanningPokerGame.toNumeric(card);
+        if (val === null) continue;
+        total += val* nb;
+        count += nb;
+      }
+
+      if (count === 0) {
+        this.currentVotes.clear();
+        this.lastResolution = { type:"RETRY" };
+        return { type: "RETRY" };
+      }
+
+      const avg = total / count;
+      const result = PlanningPokerGame.getNearestCardToAverage(avg);
+
+      this.currentVotes.clear();
+      this.firstTurn = true;
+      this.lastResolution = { type:"RESULT", value: result };
+      return { type:"RESULT", value: result };
+    }
+
+    this.currentVotes.clear();
+    this.lastResolution = { type: "RETRY" };
+    return { type: "RETRY" };
+  }
+}
+
+module.exports = { PlanningPokerGame, Mode };
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#testing">testing</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Sat Dec 20 2025 13:51:04 GMT+0000 (Coordinated Universal Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>
