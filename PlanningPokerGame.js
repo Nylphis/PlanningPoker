@@ -260,4 +260,88 @@ class PlanningPokerGame {
   }
 }
 
-module.exports = { PlanningPokerGame, Mode };
+class UnitTestingGame {
+  static getSimpleJsonText() {
+    let json = '[{ "id": "1", "name": "Task 1", "score": "" },{ "id": "2", "name": "Task 2", "score": "" },{ "id": "3", "name": "Task 3", "score": "" }]';
+    return JSON.parse(json);
+  }
+
+  static createGame() {
+    let game = new PlanningPokerGame("");
+    game.setBacklog(UnitTestingGame.getSimpleJsonText());
+    return 0; // Succesfull
+  }
+
+  static addPlayers() {
+    let game = new PlanningPokerGame("");
+    game.setBacklog(UnitTestingGame.getSimpleJsonText());
+    game.addPlayer("id_1");
+    game.addPlayer("id_2");
+    game.addPlayer("id_3");
+    return game.players.size; // Supposed to be 3
+  }
+
+  static removePlayers() {
+    let game = new PlanningPokerGame("");
+    game.setBacklog(UnitTestingGame.getSimpleJsonText());
+    game.addPlayer("id_1");
+    game.addPlayer("id_2");
+    game.addPlayer("id_3");
+    game.removePlayer("id_2");
+    return game.players.size; // Supposed to be 3-1 = 2
+  }
+
+  static successUnanimityVote() {
+    let game = new PlanningPokerGame("");
+    game.setBacklog(UnitTestingGame.getSimpleJsonText());
+    game.addPlayer("id_1");
+    game.addPlayer("id_2");
+    game.addPlayer("id_3");
+    game.setCurrentTaskById("1");
+    game.vote("id_1", "2");
+    game.vote("id_2", "2");
+    game.vote("id_3", "2");
+    return game.resolveVotes().type; // Supposed to be "RESULT"
+  }
+
+  static faillureUnanimityVote() {
+    let game = new PlanningPokerGame("");
+    game.setBacklog(UnitTestingGame.getSimpleJsonText());
+    game.addPlayer("id_1");
+    game.addPlayer("id_2");
+    game.addPlayer("id_3");
+    game.setCurrentTaskById("1");
+    game.vote("id_1", "2");
+    game.vote("id_2", "5");
+    game.vote("id_3", "2");
+    return game.resolveVotes().type; // Supposed to be "RETRY"
+  }
+
+  static coffeBreak() {
+    let game = new PlanningPokerGame("");
+    game.setBacklog(UnitTestingGame.getSimpleJsonText());
+    game.addPlayer("id_1");
+    game.addPlayer("id_2");
+    game.addPlayer("id_3");
+    game.setCurrentTaskById("1");
+    game.vote("id_1", "coffee");
+    game.vote("id_2", "coffee");
+    game.vote("id_3", "coffee");
+    return game.resolveVotes().type; // Supposed to be "COFFEE"
+  }
+
+  static successAverageVoteResult() {
+    let game = new PlanningPokerGame("", Mode.AVERAGE);
+    game.setBacklog(UnitTestingGame.getSimpleJsonText());
+    game.addPlayer("id_1");
+    game.addPlayer("id_2");
+    game.addPlayer("id_3");
+    game.setCurrentTaskById("1");
+    game.vote("id_1", "5");
+    game.vote("id_2", "5");
+    game.vote("id_3", "40");
+    return game.resolveVotes().value; // Supposed to be "20"
+  }
+}
+
+module.exports = { PlanningPokerGame, UnitTestingGame, Mode };
